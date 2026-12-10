@@ -62,6 +62,11 @@ namespace PomodoroTimer.States
             UpdateTime(GetDuration());
         }
 
+        public void ResetDuration()
+        {
+            UpdateTime(GetDuration());
+        }
+
         protected virtual void TransitionToNextState()
         {
             var nextState = GetNextState();

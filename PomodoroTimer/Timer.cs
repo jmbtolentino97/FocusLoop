@@ -23,6 +23,13 @@ namespace PomodoroTimer
             return _config;
         }
 
+        public void UpdateConfig(Config config)
+        {
+            _config = config;
+            // If timer is not running, refresh state's remaining time to new duration
+            _state.ResetDuration();
+        }
+
         public void Play()
         {
             _state.Play();

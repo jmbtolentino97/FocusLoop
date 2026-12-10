@@ -23,6 +23,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         DashCount = DashHelper.Calculate(config.WorkDuration);
         _timer = new Timer(config, UpdateTime, OnStateChanged);
         ProgressStroke = WorkBrush;
+        RefreshStoppedDisplay();
         UpdateButtons();
     }
 
@@ -51,6 +52,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged
     {
         _uiRunState = UiRunState.Stopped;
         _timer.Stop();
+        RefreshStoppedDisplay();
         UpdateButtons();
     }
 
@@ -58,6 +60,27 @@ public partial class MainWindow : Window, INotifyPropertyChanged
     {
         var win = new SettingsWindow();
         await win.ShowDialog(this);
+
+        var updated = AppConfig.Load();
+        _timer.UpdateConfig(updated);
+        DashCount = DashHelper.Calculate(updated.WorkDuration);
+        RefreshStoppedDisplay();
+    }
+
+    private void RefreshStoppedDisplay()
+    {
+        // When stopped, show the full duration of the current state and reset progress
+        try
+        {
+            var duration = _timer.GetState().GetDuration();
+            RemainingTimeText = duration.ToString(@"mm\:ss");
+        }
+        catch
+        {
+            // Fallback default
+            RemainingTimeText = "25:00";
+        }
+        TimerProgress = 0;
     }
 
     private void UpdateButtons()
@@ -66,6 +89,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         IsPlayVisible = _uiRunState != UiRunState.Playing;
         IsPauseVisible = _uiRunState == UiRunState.Playing && isWork;
         IsStopVisible = _uiRunState == UiRunState.Paused || !isWork;
+        IsSettingsEnabled = _uiRunState == UiRunState.Stopped;
     }
 
     private void UpdateTime(State state, TimeSpan remainingTime)
@@ -83,6 +107,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged
     public bool IsPauseVisible { get => _isPauseVisible; set => SetField(ref _isPauseVisible, value); }
     public bool IsStopVisible { get => _isStopVisible; set => SetField(ref _isStopVisible, value); }
     public IBrush? ProgressStroke { get => _progressStroke; set => SetField(ref _progressStroke, value); }
+    public bool IsSettingsEnabled { get => _isSettingsEnabled; set => SetField(ref _isSettingsEnabled, value); }
     public int DashCount { get => _dashCount; set => SetField(ref _dashCount, value); }
     private UiRunState _uiRunState = UiRunState.Stopped;
 
@@ -107,6 +132,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged
     private bool _isPauseVisible;
     private bool _isStopVisible;
     private IBrush? _progressStroke;
+    private bool _isSettingsEnabled = true;
     private int _dashCount = 24;
     private enum UiRunState { Stopped, Playing, Paused }
 }

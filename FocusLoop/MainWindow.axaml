@@ -12,7 +12,6 @@
         Width="300"
         Height="400"
         CanResize="False"
-        Background="#FFFFFF"
         ExtendClientAreaToDecorationsHint="True"
         ExtendClientAreaChromeHints="PreferSystemChrome">
     <Window.Styles>
@@ -116,6 +115,7 @@
                 HorizontalAlignment="Right"
                 VerticalAlignment="Top"
                 Margin="0,6,6,0"
+                IsEnabled="{Binding IsSettingsEnabled}"
                 Click="OnSettingsClicked"/>
         <!-- Timer area: circular progress with centered time label -->
         <Grid Grid.Row="1" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,16,0,0">
