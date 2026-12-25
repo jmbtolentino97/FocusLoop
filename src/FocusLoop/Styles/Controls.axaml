@@ -1,0 +1,191 @@
+<!-- App-wide control styles. Phase accents come from the inherited PhaseBrushes attached properties. -->
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:c="clr-namespace:FocusLoop.Controls">
+
+    <Styles.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceInclude Source="avares://FocusLoop/Styles/Colors.axaml"/>
+            </ResourceDictionary.MergedDictionaries>
+            <CornerRadius x:Key="TileCornerRadius">12</CornerRadius>
+            <CornerRadius x:Key="ThumbCornerRadius">8</CornerRadius>
+            <!-- Global because the settings dialog previews every design, whichever one is active. -->
+            <FontFamily x:Key="TideDisplayFont">avares://FocusLoop/Assets/Fonts#Anton</FontFamily>
+            <FontFamily x:Key="TideBodyFont">avares://FocusLoop/Assets/Fonts#Barlow</FontFamily>
+            <FontFamily x:Key="InstrumentFont">avares://FocusLoop/Assets/Fonts#B612</FontFamily>
+        </ResourceDictionary>
+    </Styles.Resources>
+
+    <!-- Windows: background, text colour and the phase accent (focus by default). -->
+    <Style Selector="Window">
+        <Setter Property="Icon" Value="avares://FocusLoop/Assets/Logo/focusloop.ico"/>
+        <Setter Property="Background" Value="{DynamicResource AppBackgroundBrush}"/>
+        <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}"/>
+        <Setter Property="c:PhaseBrushes.Accent" Value="{DynamicResource FocusBrush}"/>
+        <Setter Property="c:PhaseBrushes.AccentSoft" Value="{DynamicResource FocusSoftBrush}"/>
+        <Setter Property="c:PhaseBrushes.Track" Value="{DynamicResource FocusTrackBrush}"/>
+    </Style>
+    <Style Selector="Window.shortBreak">
+        <Setter Property="c:PhaseBrushes.Accent" Value="{DynamicResource ShortBreakBrush}"/>
+        <Setter Property="c:PhaseBrushes.AccentSoft" Value="{DynamicResource ShortBreakSoftBrush}"/>
+        <Setter Property="c:PhaseBrushes.Track" Value="{DynamicResource ShortBreakTrackBrush}"/>
+    </Style>
+    <Style Selector="Window.longBreak">
+        <Setter Property="c:PhaseBrushes.Accent" Value="{DynamicResource LongBreakBrush}"/>
+        <Setter Property="c:PhaseBrushes.AccentSoft" Value="{DynamicResource LongBreakSoftBrush}"/>
+        <Setter Property="c:PhaseBrushes.Track" Value="{DynamicResource LongBreakTrackBrush}"/>
+    </Style>
+
+    <!-- Typography helpers -->
+    <Style Selector="TextBlock.secondary">
+        <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}"/>
+    </Style>
+    <Style Selector="TextBlock.caption">
+        <Setter Property="FontSize" Value="12"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}"/>
+    </Style>
+
+    <!-- Pill buttons: icon + label content. Shared template for .primary and .secondary. -->
+    <Style Selector="Button.pill">
+        <Setter Property="Height" Value="48"/>
+        <Setter Property="MinWidth" Value="112"/>
+        <Setter Property="Padding" Value="22,0"/>
+        <Setter Property="CornerRadius" Value="24"/>
+        <Setter Property="FontSize" Value="15"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="RenderTransform" Value="none"/>
+        <Setter Property="Transitions">
+            <Transitions>
+                <BrushTransition Property="Background" Duration="0:0:0.25"/>
+                <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.08"/>
+            </Transitions>
+        </Setter>
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Border Background="{TemplateBinding Background}"
+                        BorderBrush="{TemplateBinding BorderBrush}"
+                        BorderThickness="{TemplateBinding BorderThickness}"
+                        CornerRadius="{TemplateBinding CornerRadius}"
+                        Padding="{TemplateBinding Padding}">
+                    <ContentPresenter Content="{TemplateBinding Content}"
+                                      Foreground="{TemplateBinding Foreground}"
+                                      HorizontalAlignment="Center"
+                                      VerticalAlignment="Center"/>
+                </Border>
+            </ControlTemplate>
+        </Setter>
+    </Style>
+    <Style Selector="Button.pill:pressed">
+        <Setter Property="RenderTransform" Value="scale(0.97)"/>
+    </Style>
+    <Style Selector="Button.pill:disabled">
+        <Setter Property="Opacity" Value="0.4"/>
+    </Style>
+
+    <Style Selector="Button.primary">
+        <Setter Property="Background" Value="{Binding $self.(c:PhaseBrushes.Accent)}"/>
+        <Setter Property="Foreground" Value="{DynamicResource OnAccentBrush}"/>
+    </Style>
+    <Style Selector="Button.primary:pointerover">
+        <Setter Property="Opacity" Value="0.9"/>
+    </Style>
+
+    <Style Selector="Button.secondary">
+        <Setter Property="Background" Value="{DynamicResource SubtleFillBrush}"/>
+        <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}"/>
+    </Style>
+    <Style Selector="Button.secondary:pointerover">
+        <Setter Property="Background" Value="{DynamicResource SubtleFillHoverBrush}"/>
+    </Style>
+
+    <!-- Fluent styles PathIcon's Foreground directly, so icons must follow their button explicitly. -->
+    <Style Selector="Button PathIcon">
+        <Setter Property="Foreground" Value="{Binding $parent[Button].Foreground}"/>
+    </Style>
+    <!-- Round, icon-only variant of the pill (secondary actions beside the main button). -->
+    <Style Selector="Button.pill.circle">
+        <Setter Property="Width" Value="48"/>
+        <Setter Property="MinWidth" Value="0"/>
+        <Setter Property="Padding" Value="0"/>
+    </Style>
+    <Style Selector="Button.pill.circle PathIcon">
+        <Setter Property="Width" Value="16"/>
+        <Setter Property="Height" Value="16"/>
+    </Style>
+
+    <Style Selector="Button.pill PathIcon">
+        <Setter Property="Width" Value="14"/>
+        <Setter Property="Height" Value="14"/>
+    </Style>
+
+    <!-- Round, borderless icon button (e.g. settings). -->
+    <Style Selector="Button.icon">
+        <Setter Property="Width" Value="36"/>
+        <Setter Property="Height" Value="36"/>
+        <Setter Property="Padding" Value="0"/>
+        <Setter Property="CornerRadius" Value="18"/>
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}"/>
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Border Background="{TemplateBinding Background}" CornerRadius="{TemplateBinding CornerRadius}">
+                    <ContentPresenter Content="{TemplateBinding Content}"
+                                      Foreground="{TemplateBinding Foreground}"
+                                      HorizontalAlignment="Center"
+                                      VerticalAlignment="Center"/>
+                </Border>
+            </ControlTemplate>
+        </Setter>
+    </Style>
+    <Style Selector="Button.icon:pointerover">
+        <Setter Property="Background" Value="{DynamicResource SubtleFillBrush}"/>
+        <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}"/>
+    </Style>
+    <Style Selector="Button.icon:disabled">
+        <Setter Property="Opacity" Value="0.35"/>
+    </Style>
+    <Style Selector="Button.icon PathIcon">
+        <Setter Property="Width" Value="16"/>
+        <Setter Property="Height" Value="16"/>
+    </Style>
+
+    <!-- Cards (grouped settings) -->
+    <Style Selector="Border.card">
+        <Setter Property="Background" Value="{DynamicResource CardBrush}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource CardBorderBrush}"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="CornerRadius" Value="12"/>
+    </Style>
+    <Style Selector="Border.divider">
+        <Setter Property="Height" Value="1"/>
+        <Setter Property="Margin" Value="14,0"/>
+        <Setter Property="Background" Value="{DynamicResource CardBorderBrush}"/>
+    </Style>
+
+        <!-- A small set of exclusive choices, side by side. -->
+        <Style Selector="RadioButton.segment">
+            <Setter Property="HorizontalAlignment" Value="Stretch"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Border x:Name="Frame" Padding="0,7" Background="{DynamicResource SubtleFillBrush}" CornerRadius="{DynamicResource ThumbCornerRadius}">
+                        <ContentPresenter Content="{TemplateBinding Content}" HorizontalAlignment="Center"/>
+                    </Border>
+                </ControlTemplate>
+            </Setter>
+        </Style>
+        <Style Selector="RadioButton.segment:pointerover /template/ Border#Frame">
+            <Setter Property="Background" Value="{DynamicResource SubtleFillHoverBrush}"/>
+        </Style>
+        <Style Selector="RadioButton.segment:checked /template/ Border#Frame">
+            <Setter Property="Background" Value="{Binding $parent[Window].(c:PhaseBrushes.Accent)}"/>
+        </Style>
+        <Style Selector="RadioButton.segment:checked TextBlock">
+            <Setter Property="Foreground" Value="{DynamicResource OnAccentBrush}"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+        </Style>
+</Styles>

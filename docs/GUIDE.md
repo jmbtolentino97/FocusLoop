@@ -1,0 +1,86 @@
+# Focus Loop in detail
+
+Exactly how everything behaves, and how the code is organised. For the overview, see the [README](../README.md).
+
+- [Behaviour](#behaviour)
+- [Build and project layout](#build-and-project-layout)
+- [Design notes](#design-notes)
+
+## Behaviour
+
+- Work → short break → work … with a long break after every *N* completed work sessions.
+- A phase that ends on its own auto-starts the next one only if the matching auto-start setting is on. Skipping a phase
+  follows the same setting for the phase after it.
+- Any running phase can be paused. Breaks can be skipped at any time. A paused focus session can be reset, or skipped: that
+  moves on to the next break and counts as a completed session.
+- The mini timer (button next to Settings) is a tiny always-on-top pill showing just the progress and the time. Its
+  background is see-through, so what's behind it stays readable, and turns solid while hovered.
+  While the timer runs it shows time without ticking seconds (`25m`, `1h 30m`) until the last minute, which counts down in
+  full (`00:59`); hover for the exact time at any point.
+  Hover to reveal play/pause inside the ring; drag to move (it reopens where you left it); double-click or right-click to
+  return to the full window.
+  While it is open, the full window is hidden (not in the taskbar or Alt+Tab). Quit from its right-click menu.
+- **Full-screen breaks** (Settings): while a break is running, a window covers the screen and stays on top, even if the
+  mini timer was showing. Pausing the break, or a break that hasn't been started yet, leaves the computer usable; whatever
+  was showing before comes back, and resuming covers the screen again. A break waiting to be started (**Auto-start breaks**
+  off) brings the normal window to the front, unless the mini timer is showing. While the screen is covered, the mini
+  timer and settings buttons are hidden; Skip still ends the break early.
+- **Break notice** (Settings, 1 minute by default): for this long before a running focus session ends (or throughout a
+  shorter session), a thin line of light runs around the screen's usable area, slowly brightening to the coming break's
+  colour, with a small "Short break soon" label at the top whose bar fills as the break approaches. The label's **+5 min**
+  button adds **Focus extension** (Settings, 5 minutes by default) to this session only, as often as needed. The line ignores
+  the mouse, and nothing takes focus when it appears, so work carries on underneath. It all disappears if the session is
+  paused. It's opaque by design, because transparent windows can render black on some desktops. Click-through is
+  platform-specific (`Services/ClickThrough`); if it's unavailable, or the line ever receives a click, the notice turns
+  itself off rather than get in the way, and prints the reason to the terminal.
+- **Reminders** (Settings → Breaks & reminders, 5 minutes by default): after each interval the timer spends paused or not
+  started, in any phase, a banner at the top of the screen and a notification say so. The banner stays on top and never
+  times out: running the timer, closing it or returning to the main window removes it. While it's up it flashes and
+  re-notifies every interval. Double-clicking it opens the main window. Nothing appears while the main window has focus,
+  since the user is already looking at the timer. After looking away or closing the banner, if the timer still isn't running, the next one comes a full interval
+  later. The rest of the screen stays usable.
+- **Use mini timer during focus** (Settings, off by default): whenever a focus session starts or resumes, the main window is
+  swapped for the mini timer. Double-clicking the mini timer brings the main window back as usual; leaving the main window
+  while the session runs swaps it back again. Paused sessions and breaks don't trigger this.
+- **Statistics** (chart button in the header): focus today, sessions today, streak and average, focus time per day over 7 or
+  30 days, and recent activity. Focus time is time actually spent, without pauses, and includes skipped and interrupted
+  sessions; "sessions" counts those that ran to the end. A day is the local date a session ended. History is kept in
+  `history.jsonl` next to `settings.json`, one entry per line.
+- Themes (palette button in the header, or Settings → Appearance). The palette button also works while the timer runs.
+  Each theme has its own layout, typeface and mini timer, and comes in light and dark:
+  - **Classic**: soft cards around a progress ring.
+  - **Tide**: a two-colour poster. The colour field drains as time passes, and the huge numerals swap colour at the waterline.
+  - **Instrument**: a desk timer. One turn of the dial is the phase's exact length, so the hand always starts at the top
+    and the wedge shrinks back to it as time runs out. Also has a readout window, phase lamps and hardware keys.
+- Mode (Settings → Appearance): System (follows the OS light/dark setting), Light or Dark.
+- Settings can be changed at any time and apply as they're made. A session already under way keeps its length; new durations
+  apply from the next one. Durations step with − and + (hold to repeat), or take typed forms like `25`, `45 sec` or `1h 30m`.
+  They're stored in `%APPDATA%\FocusLoop\settings.json`
+  (Windows) or `~/.config/FocusLoop/settings.json` (Linux). Invalid or missing values fall back to defaults.
+
+## Build and project layout
+
+```sh
+dotnet run --project src/FocusLoop   # run the app
+dotnet test                          # run the tests
+```
+
+On Windows the app targets `net10.0-windows10.0.19041.0` to show toast notifications. On other platforms it targets plain
+`net10.0` without notifications. To compile-check the Windows build elsewhere: `dotnet build src/FocusLoop -p:WindowsToasts=true`.
+
+| Path | Purpose |
+| --- | --- |
+| `src/FocusLoop.Core` | UI-free timer logic: `PomodoroTimer` state machine, `IdleReminder`, `ActivityLog`, `ActivityStats`, `TimerSettings`, `DurationFormat`. Fully unit-tested. |
+| `src/FocusLoop` | Avalonia app (MVVM): `Views/`, `ViewModels/`, `Controls/`, `Services/SettingsStore`, `Notifications/`. |
+| `src/FocusLoop/Themes` | Per-theme palette, fonts and control styles, layered over `Styles/` by `ThemeService`. |
+| `src/FocusLoop/Views/Faces` | The main window's layout for each theme. All of them bind to the same `MainViewModel`. |
+| `src/FocusLoop/Assets` | Bundled fonts (Anton, Barlow, B612) with their SIL Open Font License texts, and the logo. `Logo/logo.svg` is the master; `Logo/logo-small.svg` is a bolder cut for sizes up to 32px. `focusloop.ico` is built from both. |
+| `tests/FocusLoop.Core.Tests` | xUnit tests for the core, using a fake clock. |
+| `docs/screenshots` | The images in the README. |
+
+## Design notes
+
+- `PomodoroTimer` owns no threads. The UI calls `Tick()` from a `DispatcherTimer`, and each tick adds the elapsed
+  wall-clock time (from an injectable `TimeProvider`). Everything runs on the UI thread, the countdown doesn't drift,
+  and time keeps passing while the machine sleeps. If the clock is set backwards, that jump is ignored.
+- `TimerSettings` validates on construction, so an invalid configuration can't reach the timer.

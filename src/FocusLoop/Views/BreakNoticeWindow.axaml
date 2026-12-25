@@ -1,0 +1,63 @@
+<!-- One piece of the gentle "break is near" notice: a thin line of light along a screen edge, or the small label hanging
+     from the top line. The lines ignore the mouse, and none of it takes focus when it appears, so work carries on underneath.
+     The label is the exception that does take clicks, for its extend button. Shares MainViewModel.
+     Deliberately opaque, with square corners: on some desktops transparent windows render black. -->
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="clr-namespace:FocusLoop.ViewModels"
+        xmlns:c="clr-namespace:FocusLoop.Controls"
+        x:Class="FocusLoop.Views.BreakNoticeWindow"
+        x:DataType="vm:MainViewModel"
+        Title="Focus Loop notice"
+        Topmost="True"
+        ShowInTaskbar="False"
+        ShowActivated="False"
+        CanResize="False"
+        Focusable="False"
+        SystemDecorations="None"
+        WindowStartupLocation="Manual"
+        Classes.longBreakNext="{Binding IsLongBreakNext}">
+    <Window.Styles>
+        <!-- Set on the window too, so that it is never black, even before its first frame. -->
+        <Style Selector="Window">
+            <Setter Property="Background" Value="{DynamicResource ShortBreakBrush}"/>
+        </Style>
+        <Style Selector="Window.longBreakNext">
+            <Setter Property="Background" Value="{DynamicResource LongBreakBrush}"/>
+        </Style>
+        <Style Selector="c|EdgeGlow">
+            <Setter Property="GlowColor" Value="{DynamicResource ShortBreakColor}"/>
+        </Style>
+        <Style Selector="Window.longBreakNext c|EdgeGlow">
+            <Setter Property="GlowColor" Value="{DynamicResource LongBreakColor}"/>
+        </Style>
+        <Style Selector="Button.extend">
+            <Setter Property="Height" Value="24"/>
+            <Setter Property="MinWidth" Value="0"/>
+            <Setter Property="Padding" Value="10,0"/>
+            <Setter Property="CornerRadius" Value="0"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Margin" Value="0,0,8,0"/>
+            <Setter Property="Background" Value="{DynamicResource OnAccentBrush}"/>
+            <Setter Property="Foreground" Value="{DynamicResource ShortBreakBrush}"/>
+        </Style>
+        <Style Selector="Window.longBreakNext Button.extend">
+            <Setter Property="Foreground" Value="{DynamicResource LongBreakBrush}"/>
+        </Style>
+        <Style Selector="Button.extend:pointerover">
+            <Setter Property="Opacity" Value="0.85"/>
+        </Style>
+    </Window.Styles>
+
+    <Panel>
+        <c:EdgeGlow x:Name="Glow" Intensity="{Binding BreakNoticeIntensity}"/>
+        <Grid x:Name="Label" RowDefinitions="*,4" ColumnDefinitions="*,Auto" IsVisible="False">
+            <TextBlock Text="{Binding BreakNoticeLabel}" FontSize="13" FontWeight="SemiBold"
+                       HorizontalAlignment="Center" VerticalAlignment="Center"
+                       Foreground="{DynamicResource OnAccentBrush}"/>
+            <Button Grid.Column="1" Classes="pill extend" ToolTip.Tip="Add time to this focus session"
+                    Command="{Binding ExtendFocusCommand}" Content="{Binding ExtendFocusLabel}"/>
+            <c:NoticeProgress Grid.Row="1" Grid.ColumnSpan="2" Progress="{Binding BreakNoticeIntensity}" BarBrush="{DynamicResource OnAccentBrush}"/>
+        </Grid>
+    </Panel>
+</Window>

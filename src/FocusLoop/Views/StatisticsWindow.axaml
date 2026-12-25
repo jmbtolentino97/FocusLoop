@@ -1,0 +1,122 @@
+<!-- History: headline numbers, focus time per day, and the same activity as a plain list. -->
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="clr-namespace:FocusLoop.ViewModels"
+        xmlns:c="clr-namespace:FocusLoop.Controls"
+        x:Class="FocusLoop.Views.StatisticsWindow"
+        x:DataType="vm:StatisticsViewModel"
+        Title="Statistics"
+        Width="720" Height="620"
+        CanResize="False"
+        ShowInTaskbar="False"
+        WindowStartupLocation="CenterOwner">
+    <Window.Styles>
+        <Style Selector="TextBlock.tileLabel">
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}"/>
+        </Style>
+        <Style Selector="TextBlock.tileValue">
+            <Setter Property="FontSize" Value="22"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+        </Style>
+        <Style Selector="Ellipse.key">
+            <Setter Property="Width" Value="8"/>
+            <Setter Property="Height" Value="8"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+        <Style Selector="TextBlock.cell">
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+        <Style Selector="TextBlock.cell.quiet">
+            <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}"/>
+        </Style>
+    </Window.Styles>
+
+    <Grid RowDefinitions="Auto,Auto,Auto,*" Margin="20,16,20,20" RowSpacing="12">
+        <Grid ColumnDefinitions="*,Auto,Auto">
+            <TextBlock Text="Statistics" FontSize="20" FontWeight="SemiBold" VerticalAlignment="Center"/>
+            <UniformGrid Grid.Column="1" Columns="2" Width="180" VerticalAlignment="Center">
+                <RadioButton Classes="segment" Margin="0,0,3,0" GroupName="range" IsChecked="{Binding ShowWeek}">
+                    <TextBlock Text="7 days"/>
+                </RadioButton>
+                <RadioButton Classes="segment" Margin="3,0,0,0" GroupName="range" IsChecked="{Binding ShowMonth}">
+                    <TextBlock Text="30 days"/>
+                </RadioButton>
+            </UniformGrid>
+            <Button x:Name="DoneButton" Grid.Column="2" Classes="pill secondary" Height="34" MinWidth="0" Padding="16,0" Margin="12,0,0,0" Content="Done" IsDefault="True" Click="OnDoneClicked"/>
+        </Grid>
+
+        <UniformGrid Grid.Row="1" Columns="4">
+            <Border Classes="card" Padding="12,10" Margin="0,0,5,0">
+                <StackPanel Spacing="2">
+                    <TextBlock Classes="tileLabel" Text="Focus today"/>
+                    <TextBlock Classes="tileValue" Text="{Binding TodayFocus}"/>
+                </StackPanel>
+            </Border>
+            <Border Classes="card" Padding="12,10" Margin="3,0">
+                <StackPanel Spacing="2">
+                    <TextBlock Classes="tileLabel" Text="Sessions today"/>
+                    <TextBlock Classes="tileValue" Text="{Binding TodaySessions}"/>
+                </StackPanel>
+            </Border>
+            <Border Classes="card" Padding="12,10" Margin="3,0">
+                <StackPanel Spacing="2">
+                    <TextBlock Classes="tileLabel" Text="Streak"/>
+                    <TextBlock Classes="tileValue" Text="{Binding Streak}"/>
+                </StackPanel>
+            </Border>
+            <Border Classes="card" Padding="12,10" Margin="5,0,0,0">
+                <StackPanel Spacing="2">
+                    <TextBlock Classes="tileLabel" Text="Average active day"/>
+                    <TextBlock Classes="tileValue" Text="{Binding AverageFocus}"/>
+                </StackPanel>
+            </Border>
+        </UniformGrid>
+
+        <Border Grid.Row="2" Classes="card" Padding="14,10,14,10">
+            <Grid RowDefinitions="Auto,190" RowSpacing="6">
+                <Grid ColumnDefinitions="*,Auto">
+                    <TextBlock Text="{Binding RangeTitle}" FontSize="13" FontWeight="SemiBold"/>
+                    <TextBlock Grid.Column="1" FontSize="13" Foreground="{DynamicResource TextSecondaryBrush}" Text="{Binding RangeFocus, StringFormat='{}{0} in total'}"/>
+                </Grid>
+                <c:FocusBarChart Grid.Row="1" Days="{Binding Days}"
+                                 BarBrush="{DynamicResource ChartBarBrush}"
+                                 GridBrush="{DynamicResource TrackBrush}"
+                                 LabelBrush="{DynamicResource TextSecondaryBrush}"
+                                 TextBrush="{DynamicResource TextPrimaryBrush}"
+                                 HoverBrush="{DynamicResource SubtleFillBrush}"
+                                 ReadoutBrush="{DynamicResource CardBrush}"/>
+            </Grid>
+        </Border>
+
+        <Border Grid.Row="3" Classes="card" Padding="14,10,6,6">
+            <Grid RowDefinitions="Auto,*" RowSpacing="6">
+                <TextBlock Text="Recent activity" FontSize="13" FontWeight="SemiBold"/>
+                <TextBlock Grid.Row="1" Classes="cell quiet" TextWrapping="Wrap" Margin="0,0,8,0" VerticalAlignment="Center" TextAlignment="Center"
+                           Text="Nothing here yet. Finished focus sessions and breaks will show up here."
+                           IsVisible="{Binding !Recent.Count}"/>
+                <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled">
+                    <ItemsControl ItemsSource="{Binding Recent}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:ActivityRow">
+                                <Grid ColumnDefinitions="18,*,110,100,150" Height="27" Margin="0,0,10,0">
+                                    <Panel>
+                                        <Ellipse Classes="key" Fill="{DynamicResource FocusBrush}" IsVisible="{Binding IsFocus}"/>
+                                        <Ellipse Classes="key" Fill="{DynamicResource ShortBreakBrush}" IsVisible="{Binding IsShortBreak}"/>
+                                        <Ellipse Classes="key" Fill="{DynamicResource LongBreakBrush}" IsVisible="{Binding IsLongBreak}"/>
+                                    </Panel>
+                                    <TextBlock Grid.Column="1" Classes="cell" Text="{Binding Title}"/>
+                                    <TextBlock Grid.Column="2" Classes="cell" Text="{Binding Time}"/>
+                                    <TextBlock Grid.Column="3" Classes="cell quiet" Text="{Binding Outcome}"/>
+                                    <TextBlock Grid.Column="4" Classes="cell quiet" Text="{Binding When}" TextAlignment="Right"/>
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+            </Grid>
+        </Border>
+    </Grid>
+</Window>

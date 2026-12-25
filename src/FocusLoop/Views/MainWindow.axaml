@@ -1,0 +1,15 @@
+<!-- The window itself only hosts the current design's face (see Views/Faces). -->
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:vm="clr-namespace:FocusLoop.ViewModels"
+        mc:Ignorable="d"
+        x:Class="FocusLoop.Views.MainWindow"
+        x:DataType="vm:MainViewModel"
+        Title="Focus Loop"
+        Width="360" Height="500"
+        CanResize="False"
+        WindowStartupLocation="CenterScreen"
+        Classes.shortBreak="{Binding IsShortBreak}"
+        Classes.longBreak="{Binding IsLongBreak}"/>

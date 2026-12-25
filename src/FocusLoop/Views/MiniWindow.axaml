@@ -1,0 +1,198 @@
+<!-- Minimal always-on-top timer: a progress ring and the time, without ticking seconds unless hovered. Shares MainViewModel with the main window.
+     Hover to reveal play/pause inside the ring; double-click (or right-click) to open the full window. -->
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:vm="clr-namespace:FocusLoop.ViewModels"
+        xmlns:c="clr-namespace:FocusLoop.Controls"
+        mc:Ignorable="d"
+        x:Class="FocusLoop.Views.MiniWindow"
+        x:DataType="vm:MainViewModel"
+        Title="Focus Loop"
+        Width="124" Height="40"
+        CanResize="False"
+        Topmost="True"
+        ShowInTaskbar="False"
+        ShowActivated="False"
+        SystemDecorations="None"
+        TransparencyLevelHint="Transparent"
+        Background="Transparent"
+        WindowStartupLocation="Manual"
+        Classes.shortBreak="{Binding IsShortBreak}"
+        Classes.longBreak="{Binding IsLongBreak}">
+    <Window.Styles>
+        <!-- See-through until hovered, so whatever is behind the timer stays readable. Only the backing fades:
+             the time itself always stays at full strength. These levels are the lowest that keep the time legible
+             on any background, including a light theme's dark text over a dark window. -->
+        <Style Selector="Border#Backdrop">
+            <Setter Property="Opacity" Value="0.55"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="20"/>
+            <Setter Property="Transitions">
+                <Transitions>
+                    <DoubleTransition Property="Opacity" Duration="0:0:0.15"/>
+                </Transitions>
+            </Setter>
+        </Style>
+        <Style Selector="Border#Card:pointerover Border#Backdrop">
+            <Setter Property="Opacity" Value="1"/>
+        </Style>
+
+        <!-- Each design's layout is switched on by the window's design class (see code-behind). -->
+        <Style Selector="Grid#TideMini, StackPanel#InstrumentMini">
+            <Setter Property="IsVisible" Value="False"/>
+        </Style>
+        <Style Selector="Window.tide StackPanel#ClassicMini, Window.instrument StackPanel#ClassicMini">
+            <Setter Property="IsVisible" Value="False"/>
+        </Style>
+        <Style Selector="Window.tide Grid#TideMini, Window.instrument StackPanel#InstrumentMini">
+            <Setter Property="IsVisible" Value="True"/>
+        </Style>
+        <!-- Tide has no separate backing: its colour field and play/pause block are what turn see-through. -->
+        <Style Selector="Window.tide Border#Backdrop">
+            <Setter Property="IsVisible" Value="False"/>
+        </Style>
+        <Style Selector="Window.instrument Border#Backdrop">
+            <Setter Property="CornerRadius" Value="9"/>
+        </Style>
+        <Style Selector="c|TideDisplay#TideField">
+            <Setter Property="FieldOpacity" Value="0.65"/>
+            <Setter Property="Transitions">
+                <Transitions>
+                    <DoubleTransition Property="FieldOpacity" Duration="0:0:0.15"/>
+                </Transitions>
+            </Setter>
+        </Style>
+        <Style Selector="Border#Card:pointerover c|TideDisplay#TideField">
+            <Setter Property="FieldOpacity" Value="1"/>
+        </Style>
+        <!-- The block behind it provides the colour, so hovering mustn't paint over it and hide the icon. -->
+        <Style Selector="Grid#TideMini Button:pointerover">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Foreground" Value="{DynamicResource AppBackgroundBrush}"/>
+        </Style>
+        <Style Selector="Border#TideBlock">
+            <Setter Property="Opacity" Value="0.65"/>
+            <Setter Property="Transitions">
+                <Transitions>
+                    <DoubleTransition Property="Opacity" Duration="0:0:0.15"/>
+                </Transitions>
+            </Setter>
+        </Style>
+        <Style Selector="Border#Card:pointerover Border#TideBlock">
+            <Setter Property="Opacity" Value="1"/>
+        </Style>
+
+        <!-- Calm by default: the exact time, with its ticking seconds, is there only while the pointer is over the timer. -->
+        <Style Selector="TextBlock.time">
+            <Setter Property="Text" Value="{Binding GlanceText}"/>
+            <!-- Room for "00:00", so the ring beside it doesn't shift under the pointer when the text changes on hover. -->
+            <Setter Property="MinWidth" Value="50"/>
+        </Style>
+        <Style Selector="Border#Card:pointerover TextBlock.time">
+            <Setter Property="Text" Value="{Binding RemainingText}"/>
+        </Style>
+        <Style Selector="c|TideDisplay#TideField">
+            <Setter Property="Text" Value="{Binding GlanceText}"/>
+        </Style>
+        <Style Selector="Border#Card:pointerover c|TideDisplay#TideField">
+            <Setter Property="Text" Value="{Binding RemainingText}"/>
+        </Style>
+
+        <!-- The ring doubles as the play/pause button; its glyph only shows on hover. -->
+        <Style Selector="Button.reveal:pointerover">
+            <Setter Property="Background" Value="Transparent"/>
+        </Style>
+        <Style Selector="Button.reveal PathIcon">
+            <Setter Property="Opacity" Value="0"/>
+            <Setter Property="Transitions">
+                <Transitions>
+                    <DoubleTransition Property="Opacity" Duration="0:0:0.15"/>
+                </Transitions>
+            </Setter>
+        </Style>
+        <Style Selector="Border#Card:pointerover Button.reveal PathIcon">
+            <Setter Property="Opacity" Value="1"/>
+        </Style>
+    </Window.Styles>
+
+    <!-- Transparent, not null: the whole pill must still catch drags and double-clicks. -->
+    <Border x:Name="Card"
+            Background="Transparent"
+            ToolTip.Tip="Double-click to open Focus Loop"
+            ToolTip.ShowDelay="1500">
+        <Border.ContextMenu>
+            <ContextMenu>
+                <MenuItem Header="Open full window" Click="OnExpandClicked">
+                    <MenuItem.Icon>
+                        <PathIcon Data="{StaticResource IconExpand}"/>
+                    </MenuItem.Icon>
+                </MenuItem>
+                <Separator/>
+                <MenuItem Header="Quit Focus Loop" Click="OnQuitClicked">
+                    <MenuItem.Icon>
+                        <PathIcon Data="{StaticResource IconClose}"/>
+                    </MenuItem.Icon>
+                </MenuItem>
+            </ContextMenu>
+        </Border.ContextMenu>
+
+        <Panel>
+            <Border x:Name="Backdrop" Background="{DynamicResource CardBrush}" BorderBrush="{DynamicResource CardBorderBrush}"/>
+
+            <StackPanel x:Name="ClassicMini" Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center" VerticalAlignment="Center">
+                <Button Classes="icon reveal" Width="26" Height="26" Command="{Binding PlayPauseCommand}">
+                    <!-- Sizes are set locally: they must beat the app-wide Button.icon sizes (36px button, 16px icon).
+                         7px sits well inside the ring's 16px opening. -->
+                    <Panel>
+                        <c:ProgressArc Width="22" Height="22" Thickness="3"
+                                       Progress="{Binding Progress}"
+                                       TrackBrush="{Binding $self.(c:PhaseBrushes.Track)}"
+                                       ArcBrush="{Binding $self.(c:PhaseBrushes.Accent)}"/>
+                        <PathIcon Width="7" Height="7" Data="{StaticResource IconPlay}" IsVisible="{Binding CanPlay}"
+                                  Foreground="{Binding $parent[Window].(c:PhaseBrushes.Accent)}"/>
+                        <PathIcon Width="7" Height="7" Data="{StaticResource IconPause}" IsVisible="{Binding CanPause}"
+                                  Foreground="{Binding $parent[Window].(c:PhaseBrushes.Accent)}"/>
+                    </Panel>
+                </Button>
+                <TextBlock Classes="time" VerticalAlignment="Center"
+                           FontSize="16" FontWeight="SemiBold" FontFeatures="tnum"/>
+            </StackPanel>
+
+            <!-- Tide: the pill is the poster, with a play/pause block at its end. -->
+            <Grid x:Name="TideMini" ColumnDefinitions="*,36">
+                <c:TideDisplay x:Name="TideField" FontFamily="{DynamicResource TideDisplayFont}"
+                               Progress="{Binding Progress}" IsPaused="{Binding IsPaused}"
+                               StagePadding="7"
+                               PageBrush="{DynamicResource AppBackgroundBrush}"
+                               TideBrush="{Binding $self.(c:PhaseBrushes.Accent)}"
+                               InkOnPage="{Binding $self.(c:PhaseBrushes.Accent)}"
+                               InkOnTide="{DynamicResource OnAccentBrush}"/>
+                <Border x:Name="TideBlock" Grid.Column="1" Background="{DynamicResource TextPrimaryBrush}"/>
+                <Button Grid.Column="1" Classes="icon" Width="36" Height="40" Command="{Binding PlayPauseCommand}"
+                        Foreground="{DynamicResource AppBackgroundBrush}">
+                    <Panel>
+                        <PathIcon Width="12" Height="12" Data="{StaticResource IconPlay}" IsVisible="{Binding CanPlay}"/>
+                        <PathIcon Width="12" Height="12" Data="{StaticResource IconPause}" IsVisible="{Binding CanPause}"/>
+                    </Panel>
+                </Button>
+            </Grid>
+
+            <!-- Instrument: a tiny dial and the readout. -->
+            <StackPanel x:Name="InstrumentMini" Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center" VerticalAlignment="Center">
+                <Button Classes="icon reveal" Width="30" Height="30" Command="{Binding PlayPauseCommand}">
+                    <Panel>
+                        <c:DialGauge Width="28" Height="28" Compact="True"
+                                     RemainingSeconds="{Binding RemainingSeconds}" PhaseSeconds="{Binding PhaseSeconds}"
+                                     IsPaused="{Binding IsPaused}"
+                                     InkBrush="{DynamicResource TextPrimaryBrush}"
+                                     WedgeBrush="{Binding $self.(c:PhaseBrushes.Accent)}" NeedleBrush="{DynamicResource TextPrimaryBrush}"/>
+                    </Panel>
+                </Button>
+                <TextBlock Classes="time" VerticalAlignment="Center"
+                           FontFamily="{DynamicResource InstrumentFont}" FontSize="15" FontWeight="Bold"/>
+            </StackPanel>
+        </Panel>
+    </Border>
+</Window>

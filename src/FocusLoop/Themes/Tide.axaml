@@ -1,0 +1,105 @@
+<!-- Tide: two flat colours per phase, square corners, one heavy condensed typeface for everything that shouts. -->
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:c="clr-namespace:FocusLoop.Controls">
+    <Styles.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.ThemeDictionaries>
+                <ResourceDictionary x:Key="Light">
+                    <SolidColorBrush x:Key="AppBackgroundBrush" Color="#F3EFE5"/>
+                    <SolidColorBrush x:Key="CardBrush" Color="#FAF7EF"/>
+                    <SolidColorBrush x:Key="CardBorderBrush" Color="#111110"/>
+                    <SolidColorBrush x:Key="SubtleFillBrush" Color="#DFDACD"/>
+                    <SolidColorBrush x:Key="SubtleFillHoverBrush" Color="#CFC9BA"/>
+                    <SolidColorBrush x:Key="TextPrimaryBrush" Color="#111110"/>
+                    <SolidColorBrush x:Key="TextSecondaryBrush" Color="#5E5B53"/>
+                    <SolidColorBrush x:Key="TrackBrush" Color="#D6D1C3"/>
+                    <SolidColorBrush x:Key="OnAccentBrush" Color="#F6F2E8"/>
+                    <SolidColorBrush x:Key="ChartBarBrush" Color="#E83A12"/>
+                    <SolidColorBrush x:Key="FocusBrush" Color="#E83A12"/>
+                    <SolidColorBrush x:Key="FocusSoftBrush" Color="#F6D7CB"/>
+                    <SolidColorBrush x:Key="FocusTrackBrush" Color="#EEBBA8"/>
+                    <Color x:Key="ShortBreakColor">#0B7A55</Color>
+                    <Color x:Key="LongBreakColor">#2430D8</Color>
+                    <SolidColorBrush x:Key="ShortBreakBrush" Color="#0B7A55"/>
+                    <SolidColorBrush x:Key="ShortBreakSoftBrush" Color="#CFE6D9"/>
+                    <SolidColorBrush x:Key="ShortBreakTrackBrush" Color="#A9D3BE"/>
+                    <SolidColorBrush x:Key="LongBreakBrush" Color="#2430D8"/>
+                    <SolidColorBrush x:Key="LongBreakSoftBrush" Color="#D3D5F5"/>
+                    <SolidColorBrush x:Key="LongBreakTrackBrush" Color="#B3B7F0"/>
+                </ResourceDictionary>
+                <ResourceDictionary x:Key="Dark">
+                    <SolidColorBrush x:Key="AppBackgroundBrush" Color="#0D0D0C"/>
+                    <SolidColorBrush x:Key="CardBrush" Color="#161615"/>
+                    <SolidColorBrush x:Key="CardBorderBrush" Color="#F4F0E6"/>
+                    <SolidColorBrush x:Key="SubtleFillBrush" Color="#272725"/>
+                    <SolidColorBrush x:Key="SubtleFillHoverBrush" Color="#353532"/>
+                    <SolidColorBrush x:Key="TextPrimaryBrush" Color="#F4F0E6"/>
+                    <SolidColorBrush x:Key="TextSecondaryBrush" Color="#A5A196"/>
+                    <SolidColorBrush x:Key="TrackBrush" Color="#2F2F2C"/>
+                    <SolidColorBrush x:Key="OnAccentBrush" Color="#0D0D0C"/>
+                    <SolidColorBrush x:Key="ChartBarBrush" Color="#FF4A1C"/>
+                    <SolidColorBrush x:Key="FocusBrush" Color="#FF4A1C"/>
+                    <SolidColorBrush x:Key="FocusSoftBrush" Color="#3A1A10"/>
+                    <SolidColorBrush x:Key="FocusTrackBrush" Color="#5A2414"/>
+                    <Color x:Key="ShortBreakColor">#C8F031</Color>
+                    <Color x:Key="LongBreakColor">#7F8DFF</Color>
+                    <SolidColorBrush x:Key="ShortBreakBrush" Color="#C8F031"/>
+                    <SolidColorBrush x:Key="ShortBreakSoftBrush" Color="#2C3410"/>
+                    <SolidColorBrush x:Key="ShortBreakTrackBrush" Color="#465218"/>
+                    <SolidColorBrush x:Key="LongBreakBrush" Color="#7F8DFF"/>
+                    <SolidColorBrush x:Key="LongBreakSoftBrush" Color="#1D2040"/>
+                    <SolidColorBrush x:Key="LongBreakTrackBrush" Color="#2F3566"/>
+                </ResourceDictionary>
+            </ResourceDictionary.ThemeDictionaries>
+
+            <FontFamily x:Key="ContentControlThemeFontFamily">avares://FocusLoop/Assets/Fonts#Barlow</FontFamily>
+            <CornerRadius x:Key="ControlCornerRadius">0</CornerRadius>
+            <CornerRadius x:Key="OverlayCornerRadius">0</CornerRadius>
+            <CornerRadius x:Key="TileCornerRadius">0</CornerRadius>
+            <CornerRadius x:Key="ThumbCornerRadius">0</CornerRadius>
+        </ResourceDictionary>
+    </Styles.Resources>
+
+    <Style Selector="Window">
+        <Setter Property="FontFamily" Value="{DynamicResource TideBodyFont}"/>
+    </Style>
+
+    <Style Selector="TextBlock.caption">
+        <Setter Property="FontFamily" Value="{DynamicResource TideDisplayFont}"/>
+        <Setter Property="FontSize" Value="15"/>
+        <Setter Property="FontWeight" Value="Normal"/>
+        <Setter Property="LetterSpacing" Value="0.6"/>
+        <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}"/>
+    </Style>
+
+    <Style Selector="TextBlock#ReminderTitle">
+        <Setter Property="FontFamily" Value="{DynamicResource TideDisplayFont}"/>
+        <Setter Property="FontWeight" Value="Normal"/>
+        <Setter Property="FontSize" Value="30"/>
+    </Style>
+
+    <Style Selector="Button.pill">
+        <Setter Property="CornerRadius" Value="0"/>
+        <Setter Property="FontFamily" Value="{DynamicResource TideDisplayFont}"/>
+        <Setter Property="FontWeight" Value="Normal"/>
+        <Setter Property="FontSize" Value="16"/>
+    </Style>
+    <Style Selector="Button.primary">
+        <Setter Property="Background" Value="{DynamicResource TextPrimaryBrush}"/>
+        <Setter Property="Foreground" Value="{DynamicResource AppBackgroundBrush}"/>
+    </Style>
+
+    <Style Selector="Button.icon">
+        <Setter Property="CornerRadius" Value="0"/>
+        <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}"/>
+    </Style>
+
+    <Style Selector="Border.card">
+        <Setter Property="CornerRadius" Value="0"/>
+        <Setter Property="BorderThickness" Value="2"/>
+    </Style>
+    <Style Selector="Border.divider">
+        <Setter Property="Margin" Value="0"/>
+    </Style>
+</Styles>

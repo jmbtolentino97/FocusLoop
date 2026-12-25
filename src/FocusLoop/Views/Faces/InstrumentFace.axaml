@@ -1,0 +1,197 @@
+<!-- Instrument: a desk timer. A bezelled dial above a recessed readout and a row of hardware keys.
+     Keys never disappear, as on a physical device; they go dark when they do nothing. -->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:FocusLoop.ViewModels"
+             xmlns:c="clr-namespace:FocusLoop.Controls"
+             xmlns:f="clr-namespace:FocusLoop.Views.Faces"
+             xmlns:conv="clr-namespace:FocusLoop.Converters"
+             x:Class="FocusLoop.Views.Faces.InstrumentFace"
+             x:DataType="vm:MainViewModel">
+    <UserControl.Styles>
+        <Style Selector="TextBlock.print">
+            <Setter Property="FontSize" Value="10"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="LetterSpacing" Value="1.4"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+
+        <!-- Indicator lamps: dark when off, lit and glowing in the phase colour when on. -->
+        <Style Selector="Border.lamp">
+            <Setter Property="Width" Value="8"/>
+            <Setter Property="Height" Value="8"/>
+            <Setter Property="CornerRadius" Value="4"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="Background" Value="{DynamicResource LampOffBrush}"/>
+        </Style>
+        <Style Selector="Border.lamp.on">
+            <Setter Property="Background" Value="{Binding $self.(c:PhaseBrushes.Accent)}"/>
+            <Setter Property="BoxShadow" Value="0 0 7 1 #B3E8590C"/>
+        </Style>
+        <Style Selector="Window.shortBreak Border.lamp.on">
+            <Setter Property="BoxShadow" Value="0 0 7 1 #B32F8F5B"/>
+        </Style>
+        <Style Selector="Window.longBreak Border.lamp.on">
+            <Setter Property="BoxShadow" Value="0 0 7 1 #B32F76D2"/>
+        </Style>
+        <Style Selector="Border.lamp.small">
+            <Setter Property="Width" Value="6"/>
+            <Setter Property="Height" Value="6"/>
+            <Setter Property="CornerRadius" Value="3"/>
+            <Setter Property="Background" Value="#3A3B38"/>
+        </Style>
+        <Style Selector="Border.lamp.small.current">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderBrush" Value="{Binding $self.(c:PhaseBrushes.Accent)}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+        </Style>
+        <Style Selector="Border.lamp.small.on">
+            <Setter Property="BorderThickness" Value="0"/>
+        </Style>
+
+        <!-- Hardware keys: a raised cap on a dark well; pressing sinks the cap into it. -->
+        <Style Selector="Button.key">
+            <Setter Property="Height" Value="58"/>
+            <Setter Property="HorizontalAlignment" Value="Stretch"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}"/>
+            <Setter Property="Background" Value="{DynamicResource KeyCapBrush}"/>
+            <Setter Property="RenderTransform" Value="none"/>
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Border Background="{DynamicResource KeyWellBrush}" CornerRadius="9" Padding="2,2,2,3">
+                        <Border x:Name="Cap" Background="{TemplateBinding Background}" CornerRadius="7"
+                                BorderBrush="{DynamicResource KeyEdgeBrush}" BorderThickness="0,1,0,0"
+                                BoxShadow="0 2 2 0 #55000000">
+                            <Border.Transitions>
+                                <Transitions>
+                                    <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.06"/>
+                                </Transitions>
+                            </Border.Transitions>
+                            <ContentPresenter Content="{TemplateBinding Content}" Foreground="{TemplateBinding Foreground}"
+                                              HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                    </Border>
+                </ControlTemplate>
+            </Setter>
+        </Style>
+        <Style Selector="Button.key:pressed">
+            <Setter Property="RenderTransform" Value="none"/>
+        </Style>
+        <Style Selector="Button.key:pressed /template/ Border#Cap">
+            <Setter Property="RenderTransform" Value="translateY(1.5px)"/>
+            <Setter Property="BoxShadow" Value="0 0 1 0 #55000000"/>
+        </Style>
+        <Style Selector="Button.key:pointerover">
+            <Setter Property="Background" Value="{DynamicResource KeyCapHoverBrush}"/>
+        </Style>
+        <Style Selector="Button.key:disabled">
+            <Setter Property="Foreground" Value="{DynamicResource KeyDisabledBrush}"/>
+            <Setter Property="Background" Value="{DynamicResource KeyCapBrush}"/>
+        </Style>
+        <Style Selector="Button.key.main">
+            <Setter Property="Background" Value="{Binding $self.(c:PhaseBrushes.Accent)}"/>
+            <Setter Property="Foreground" Value="{DynamicResource OnAccentBrush}"/>
+        </Style>
+        <Style Selector="Button.key PathIcon">
+            <Setter Property="Width" Value="14"/>
+            <Setter Property="Height" Value="14"/>
+        </Style>
+    </UserControl.Styles>
+
+    <Grid RowDefinitions="Auto,*,Auto,Auto" Margin="20,12,20,18">
+        <!-- Nameplate -->
+        <Grid ColumnDefinitions="*,Auto">
+            <StackPanel VerticalAlignment="Center" Spacing="1">
+                <TextBlock Text="FOCUS LOOP" FontWeight="Bold" FontSize="12" LetterSpacing="2.4"/>
+                <TextBlock Classes="secondary" FontSize="10" LetterSpacing="0.8"
+                           Text="{Binding SessionText, Converter={x:Static conv:TextConverters.Upper}}"/>
+            </StackPanel>
+            <f:FaceToolbar Grid.Column="1" VerticalAlignment="Center"/>
+        </Grid>
+
+        <!-- Dial in its bezel -->
+        <Border Grid.Row="1" Width="292" Height="292" CornerRadius="146" Padding="9" Margin="0,6,0,14"
+                HorizontalAlignment="Center" VerticalAlignment="Center"
+                Background="{DynamicResource BezelBrush}"
+                BoxShadow="0 10 22 -4 #55000000">
+            <c:DialGauge FontFamily="{DynamicResource InstrumentFont}"
+                         RemainingSeconds="{Binding RemainingSeconds}"
+                         PhaseSeconds="{Binding PhaseSeconds}"
+                         IsPaused="{Binding IsPaused}"
+                         FaceBrush="{DynamicResource DialFaceBrush}"
+                         InkBrush="{DynamicResource TextPrimaryBrush}"
+                         WedgeBrush="{Binding $self.(c:PhaseBrushes.Accent)}"
+                         NeedleBrush="{DynamicResource TextPrimaryBrush}"/>
+        </Border>
+
+        <!-- Readout window and phase lamps -->
+        <Grid Grid.Row="2" ColumnDefinitions="*,Auto" Margin="0,0,0,14">
+            <Border Background="#12130F" CornerRadius="8" Padding="14,8,14,9" BorderBrush="{DynamicResource KeyWellBrush}" BorderThickness="1"
+                    BoxShadow="inset 0 2 5 0 #99000000">
+                <StackPanel Spacing="1">
+                    <TextBlock FontFamily="{DynamicResource InstrumentFont}" FontWeight="Bold" FontSize="40"
+                               Foreground="{Binding $parent[Window].(c:PhaseBrushes.Accent)}" Text="{Binding RemainingText}"/>
+                    <Grid ColumnDefinitions="*,Auto">
+                        <TextBlock Classes="print" Foreground="#B4B2A8" FontWeight="Normal"
+                                   Text="{Binding StatusText, Converter={x:Static conv:TextConverters.Upper}}"/>
+                        <ItemsControl Grid.Column="1" ItemsSource="{Binding SessionDots}" VerticalAlignment="Center">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <StackPanel Orientation="Horizontal" Spacing="4"/>
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:SessionDot">
+                                    <Border Classes="lamp small" Classes.on="{Binding IsDone}" Classes.current="{Binding IsCurrent}"/>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </Grid>
+                </StackPanel>
+            </Border>
+            <StackPanel Grid.Column="1" Margin="16,0,2,0" Spacing="9" VerticalAlignment="Center">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <Border Classes="lamp" Classes.on="{Binding IsFocusPhase}"/>
+                    <TextBlock Classes="print" Text="FOCUS"/>
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <Border Classes="lamp" Classes.on="{Binding IsShortBreak}"/>
+                    <TextBlock Classes="print" Text="SHORT"/>
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <Border Classes="lamp" Classes.on="{Binding IsLongBreak}"/>
+                    <TextBlock Classes="print" Text="LONG"/>
+                </StackPanel>
+            </StackPanel>
+        </Grid>
+
+        <!-- Keys -->
+        <Grid Grid.Row="3" ColumnDefinitions="*,1.8*,*" ColumnSpacing="8">
+            <Button Classes="key" ToolTip.Tip="Reset" Command="{Binding ResetCommand}" IsEnabled="{Binding CanReset}">
+                <StackPanel Spacing="4">
+                    <PathIcon Data="{StaticResource IconReset}"/>
+                    <TextBlock Classes="print" Text="RESET" FontSize="9"/>
+                </StackPanel>
+            </Button>
+            <Button Grid.Column="1" Classes="key main" Command="{Binding PlayCommand}" IsVisible="{Binding CanPlay}">
+                <StackPanel Spacing="4">
+                    <PathIcon Data="{StaticResource IconPlay}"/>
+                    <TextBlock Classes="print" FontSize="9" Text="{Binding PlayLabel, Converter={x:Static conv:TextConverters.Upper}}"/>
+                </StackPanel>
+            </Button>
+            <Button Grid.Column="1" Classes="key main" Command="{Binding PauseCommand}" IsVisible="{Binding CanPause}">
+                <StackPanel Spacing="4">
+                    <PathIcon Data="{StaticResource IconPause}"/>
+                    <TextBlock Classes="print" FontSize="9" Text="PAUSE"/>
+                </StackPanel>
+            </Button>
+            <Button Grid.Column="2" Classes="key" ToolTip.Tip="{Binding SkipTip}" Command="{Binding SkipCommand}" IsEnabled="{Binding CanSkip}">
+                <StackPanel Spacing="4">
+                    <PathIcon Data="{StaticResource IconSkip}"/>
+                    <TextBlock Classes="print" Text="SKIP" FontSize="9"/>
+                </StackPanel>
+            </Button>
+        </Grid>
+    </Grid>
+</UserControl>

@@ -1,0 +1,31 @@
+<!-- The window-level actions every design offers. Each design restyles Button.icon. -->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:FocusLoop.ViewModels"
+             x:Class="FocusLoop.Views.Faces.FaceToolbar"
+             x:DataType="vm:MainViewModel">
+    <StackPanel Orientation="Horizontal">
+        <Button Classes="icon" ToolTip.Tip="Statistics" Click="OnStatisticsClicked" IsVisible="{Binding !IsBreakTakeover}">
+            <PathIcon Data="{StaticResource IconChart}"/>
+        </Button>
+        <Button Classes="icon" ToolTip.Tip="Theme">
+            <PathIcon Data="{StaticResource IconPalette}"/>
+            <Button.Flyout>
+                <MenuFlyout Placement="BottomEdgeAlignedRight" Opening="OnThemeMenuOpening">
+                    <MenuItem x:Name="ClassicItem" Header="Classic" ToggleType="Radio" Click="OnClassicClicked"/>
+                    <MenuItem x:Name="TideItem" Header="Tide" ToggleType="Radio" Click="OnTideClicked"/>
+                    <MenuItem x:Name="InstrumentItem" Header="Instrument" ToggleType="Radio" Click="OnInstrumentClicked"/>
+                </MenuFlyout>
+            </Button.Flyout>
+        </Button>
+        <!-- These are hidden during a full-screen break, as they could be used to get out of it. -->
+        <Button Classes="icon" ToolTip.Tip="Mini timer (always on top)" Click="OnMiniTimerClicked"
+                IsVisible="{Binding !IsBreakTakeover}">
+            <PathIcon Data="{StaticResource IconMiniPlayer}"/>
+        </Button>
+        <Button Classes="icon" ToolTip.Tip="Settings" Click="OnSettingsClicked"
+                IsVisible="{Binding !IsBreakTakeover}">
+            <PathIcon Data="{StaticResource IconSettings}"/>
+        </Button>
+    </StackPanel>
+</UserControl>

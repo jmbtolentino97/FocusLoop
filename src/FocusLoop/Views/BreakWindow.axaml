@@ -1,0 +1,13 @@
+<!-- Full-screen breaks: covers the screen and stays on top while a break is running. Shares MainViewModel with the main
+     window. It is a window of its own so that the main window never has to change size. -->
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="clr-namespace:FocusLoop.ViewModels"
+        x:Class="FocusLoop.Views.BreakWindow"
+        x:DataType="vm:MainViewModel"
+        Title="Focus Loop"
+        Topmost="True"
+        WindowState="FullScreen"
+        WindowStartupLocation="Manual"
+        Classes.shortBreak="{Binding IsShortBreak}"
+        Classes.longBreak="{Binding IsLongBreak}"/>

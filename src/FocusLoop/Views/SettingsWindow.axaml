@@ -1,0 +1,286 @@
+<!-- Settings: a sidebar of pages. Everything applies as soon as it changes, so there is nothing to save or cancel. -->
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:vm="clr-namespace:FocusLoop.ViewModels"
+        xmlns:s="clr-namespace:FocusLoop.Services"
+        xmlns:c="clr-namespace:FocusLoop.Controls"
+        xmlns:conv="clr-namespace:FocusLoop.Converters"
+        mc:Ignorable="d"
+        x:Class="FocusLoop.Views.SettingsWindow"
+        x:DataType="vm:SettingsViewModel"
+        Title="Settings"
+        Width="744" Height="540"
+        CanResize="False"
+        ShowInTaskbar="False"
+        WindowStartupLocation="CenterOwner">
+    <Window.Styles>
+        <!-- One setting per row: label (and optional hint) on the left, editor on the right. -->
+        <Style Selector="Grid.row">
+            <Setter Property="Margin" Value="14,10"/>
+            <Setter Property="MinHeight" Value="36"/>
+        </Style>
+        <Style Selector="Grid.row > TextBlock, Grid.row > StackPanel">
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+        <Style Selector="Grid.row > StackPanel">
+            <Setter Property="Spacing" Value="2"/>
+        </Style>
+        <Style Selector="ToggleSwitch">
+            <Setter Property="OnContent" Value="{x:Null}"/>
+            <Setter Property="OffContent" Value="{x:Null}"/>
+            <Setter Property="MinWidth" Value="0"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+        <Style Selector="TextBlock.hint">
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+        </Style>
+        <Style Selector="TextBlock.pageTitle">
+            <Setter Property="FontSize" Value="20"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Margin" Value="0,0,0,6"/>
+        </Style>
+        <Style Selector="c|StepperBox">
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+
+        <!-- Sidebar pages -->
+        <Style Selector="RadioButton.nav">
+            <Setter Property="HorizontalAlignment" Value="Stretch"/>
+            <Setter Property="HorizontalContentAlignment" Value="Left"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Border x:Name="Frame" Padding="12,9" Background="Transparent" CornerRadius="{DynamicResource ThumbCornerRadius}">
+                        <ContentPresenter Content="{TemplateBinding Content}"/>
+                    </Border>
+                </ControlTemplate>
+            </Setter>
+        </Style>
+        <Style Selector="RadioButton.nav:pointerover /template/ Border#Frame">
+            <Setter Property="Background" Value="{DynamicResource SubtleFillBrush}"/>
+        </Style>
+        <Style Selector="RadioButton.nav:checked /template/ Border#Frame">
+            <Setter Property="Background" Value="{DynamicResource SubtleFillHoverBrush}"/>
+        </Style>
+        <Style Selector="RadioButton.nav:checked TextBlock">
+            <Setter Property="FontWeight" Value="SemiBold"/>
+        </Style>
+
+        <!-- Theme picker: a live miniature of each design, outlined when selected. -->
+        <Style Selector="RadioButton.tile">
+            <Setter Property="HorizontalAlignment" Value="Stretch"/>
+            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Border x:Name="Frame" Padding="8" Background="{DynamicResource CardBrush}" BorderThickness="2"
+                            BorderBrush="{DynamicResource SubtleFillBrush}" CornerRadius="{DynamicResource TileCornerRadius}">
+                        <ContentPresenter Content="{TemplateBinding Content}"/>
+                    </Border>
+                </ControlTemplate>
+            </Setter>
+        </Style>
+        <Style Selector="RadioButton.tile:pointerover /template/ Border#Frame">
+            <Setter Property="BorderBrush" Value="{DynamicResource TextSecondaryBrush}"/>
+        </Style>
+        <Style Selector="RadioButton.tile:checked /template/ Border#Frame">
+            <Setter Property="BorderBrush" Value="{Binding $parent[Window].(c:PhaseBrushes.Accent)}"/>
+        </Style>
+        <Style Selector="Border.thumb">
+            <Setter Property="Width" Value="76"/>
+            <Setter Property="Height" Value="76"/>
+            <Setter Property="CornerRadius" Value="{DynamicResource ThumbCornerRadius}"/>
+            <Setter Property="ClipToBounds" Value="True"/>
+        </Style>
+    </Window.Styles>
+
+    <Grid ColumnDefinitions="200,*">
+        <!-- Sidebar -->
+        <Border Background="{DynamicResource CardBrush}" BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="0,0,1,0">
+            <Grid RowDefinitions="Auto,*,Auto" Margin="12,18,12,14">
+                <TextBlock Text="Settings" FontSize="20" FontWeight="SemiBold" Margin="12,0,0,14"/>
+                <StackPanel Grid.Row="1" Spacing="2">
+                    <RadioButton x:Name="TimerNav" Classes="nav" GroupName="page" IsChecked="True">
+                        <TextBlock Text="Timer"/>
+                    </RadioButton>
+                    <RadioButton x:Name="BreaksNav" Classes="nav" GroupName="page">
+                        <TextBlock Text="Breaks &amp; reminders"/>
+                    </RadioButton>
+                    <RadioButton x:Name="AppearanceNav" Classes="nav" GroupName="page">
+                        <TextBlock Text="Appearance"/>
+                    </RadioButton>
+                </StackPanel>
+                <Button x:Name="DoneButton" Grid.Row="2" Classes="pill primary" Height="40" MinWidth="0" HorizontalAlignment="Stretch" Content="Done" IsDefault="True" Click="OnDoneClicked"/>
+            </Grid>
+        </Border>
+
+        <ScrollViewer Grid.Column="1" HorizontalScrollBarVisibility="Disabled">
+            <StackPanel Margin="20,18,20,20" Spacing="8">
+                <Border Background="{DynamicResource ErrorSoftBrush}" CornerRadius="8" Padding="12,8"
+                        IsVisible="{Binding ErrorMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                    <TextBlock Text="{Binding ErrorMessage}" Foreground="{DynamicResource ErrorBrush}" TextWrapping="Wrap"/>
+                </Border>
+
+                <!-- Timer -->
+                <StackPanel Spacing="8" IsVisible="{Binding #TimerNav.IsChecked}">
+                    <TextBlock Classes="pageTitle" Text="Timer"/>
+                    <Border Classes="card" Padding="12,8" IsVisible="{Binding IsTimerActive}">
+                        <TextBlock Classes="hint" Text="A session is under way. It keeps its length, and new durations apply from the next one."/>
+                    </Border>
+                    <Border Classes="card">
+                        <StackPanel>
+                            <Grid Classes="row" ColumnDefinitions="*,Auto">
+                                <TextBlock Text="Focus"/>
+                                <c:StepperBox Grid.Column="1" Value="{Binding FocusSeconds}"/>
+                            </Grid>
+                            <Border Classes="divider"/>
+                            <Grid Classes="row" ColumnDefinitions="*,Auto">
+                                <TextBlock Text="Short break"/>
+                                <c:StepperBox Grid.Column="1" Value="{Binding ShortBreakSeconds}"/>
+                            </Grid>
+                            <Border Classes="divider"/>
+                            <Grid Classes="row" ColumnDefinitions="*,Auto">
+                                <TextBlock Text="Long break"/>
+                                <c:StepperBox Grid.Column="1" Value="{Binding LongBreakSeconds}"/>
+                            </Grid>
+                            <Border Classes="divider"/>
+                            <Grid Classes="row" ColumnDefinitions="*,Auto">
+                                <StackPanel>
+                                    <TextBlock Text="Long break after"/>
+                                    <TextBlock Classes="hint" Text="Focus sessions in one cycle"/>
+                                </StackPanel>
+                                <c:StepperBox Grid.Column="1" IsCount="True" Minimum="{Binding MinSessions}" Maximum="{Binding MaxSessions}" Value="{Binding SessionsBeforeLongBreak}"/>
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+                    <Border Classes="card">
+                        <StackPanel>
+                            <Grid Classes="row" ColumnDefinitions="*,Auto">
+                                <TextBlock Text="Start focus sessions automatically"/>
+                                <ToggleSwitch Grid.Column="1" IsChecked="{Binding AutoStartWork}"/>
+                            </Grid>
+                            <Border Classes="divider"/>
+                            <Grid Classes="row" ColumnDefinitions="*,Auto">
+                                <TextBlock Text="Start breaks automatically"/>
+                                <ToggleSwitch Grid.Column="1" IsChecked="{Binding AutoStartBreak}"/>
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+
+                <!-- Breaks & reminders -->
+                <StackPanel Spacing="8" IsVisible="{Binding #BreaksNav.IsChecked}">
+                    <TextBlock Classes="pageTitle" Text="Breaks &amp; reminders"/>
+                    <Border Classes="card">
+                        <StackPanel>
+                            <Grid Classes="row" ColumnDefinitions="*,Auto">
+                                <StackPanel>
+                                    <TextBlock Text="Full-screen breaks"/>
+                                    <TextBlock Classes="hint" Text="Covers the screen while a break is running"/>
+                                </StackPanel>
+                                <ToggleSwitch Grid.Column="1" IsChecked="{Binding ShowWindowOnBreak}"/>
+                            </Grid>
+                            <Border Classes="divider"/>
+                            <Grid Classes="row" ColumnDefinitions="*,Auto">
+                                <StackPanel>
+                                    <TextBlock Text="Break notice"/>
+                                    <TextBlock Classes="hint" Text="Shows this long before a break"/>
+                                </StackPanel>
+                                <c:StepperBox Grid.Column="1" Value="{Binding BreakNoticeSeconds}"/>
+                            </Grid>
+                            <Border Classes="divider"/>
+                            <Grid Classes="row" ColumnDefinitions="*,Auto">
+                                <StackPanel>
+                                    <TextBlock Text="Focus extension"/>
+                                    <TextBlock Classes="hint" Text="Added by the break notice's button"/>
+                                </StackPanel>
+                                <c:StepperBox Grid.Column="1" Value="{Binding FocusExtensionSeconds}"/>
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+                    <Border Classes="card">
+                        <Grid Classes="row" ColumnDefinitions="*,Auto">
+                            <StackPanel>
+                                <TextBlock Text="Reminder interval"/>
+                                <TextBlock Classes="hint" Text="While the timer isn't running"/>
+                            </StackPanel>
+                            <c:StepperBox Grid.Column="1" Value="{Binding ReminderSeconds}"/>
+                        </Grid>
+                    </Border>
+                    <Border Classes="card">
+                        <Grid Classes="row" ColumnDefinitions="*,Auto">
+                            <StackPanel>
+                                <TextBlock Text="Use the mini timer during focus"/>
+                                <TextBlock Classes="hint" Text="Hides the main window while focus runs"/>
+                            </StackPanel>
+                            <ToggleSwitch Grid.Column="1" IsChecked="{Binding MiniTimerDuringFocus}"/>
+                        </Grid>
+                    </Border>
+                </StackPanel>
+
+                <!-- Appearance -->
+                <StackPanel Spacing="8" IsVisible="{Binding #AppearanceNav.IsChecked}">
+                    <TextBlock Classes="pageTitle" Text="Appearance"/>
+                        <RadioButton Classes="tile"
+                                     IsChecked="{Binding Design, Mode=TwoWay, Converter={x:Static conv:EnumConverters.Equal}, ConverterParameter={x:Static s:AppDesign.Classic}}">
+                            <Grid ColumnDefinitions="Auto,*">
+                                <Border Classes="thumb" Background="#F5F6F8">
+                                    <Panel Width="62" Height="62">
+                                        <c:ProgressArc Thickness="4" Progress="0.3" TrackBrush="#F6D3CC" ArcBrush="#E5533D"/>
+                                        <TextBlock Text="25:00" FontFamily="fonts:Inter#Inter" FontSize="14" FontWeight="Medium" Foreground="#15171C"
+                                                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    </Panel>
+                                </Border>
+                                <StackPanel Grid.Column="1" Margin="12,0,4,0" Spacing="2" VerticalAlignment="Center">
+                                    <TextBlock Text="Classic" FontWeight="Bold" FontSize="14"/>
+                                    <TextBlock Classes="secondary" FontSize="12" TextWrapping="Wrap" Text="Soft and calm, built around a progress ring."/>
+                                </StackPanel>
+                            </Grid>
+                        </RadioButton>
+                        <RadioButton Classes="tile"
+                                     IsChecked="{Binding Design, Mode=TwoWay, Converter={x:Static conv:EnumConverters.Equal}, ConverterParameter={x:Static s:AppDesign.Tide}}">
+                            <Grid ColumnDefinitions="Auto,*">
+                                <Border Classes="thumb">
+                                    <c:TideDisplay FontFamily="{DynamicResource TideDisplayFont}" Text="25:00" Label="FOCUS" Progress="0.42"
+                                                   Stacked="True" StagePadding="7" PageBrush="#0D0D0C" TideBrush="#FF4A1C"
+                                                   InkOnPage="#FF4A1C" InkOnTide="#0D0D0C"/>
+                                </Border>
+                                <StackPanel Grid.Column="1" Margin="12,0,4,0" Spacing="2" VerticalAlignment="Center">
+                                    <TextBlock Text="Tide" FontWeight="Bold" FontSize="14"/>
+                                    <TextBlock Classes="secondary" FontSize="12" TextWrapping="Wrap" Text="A loud two-colour poster that drains as time passes."/>
+                                </StackPanel>
+                            </Grid>
+                        </RadioButton>
+                        <RadioButton Classes="tile"
+                                     IsChecked="{Binding Design, Mode=TwoWay, Converter={x:Static conv:EnumConverters.Equal}, ConverterParameter={x:Static s:AppDesign.Instrument}}">
+                            <Grid ColumnDefinitions="Auto,*">
+                                <Border Classes="thumb" Background="#E7E5DF">
+                                    <c:DialGauge Width="66" Height="66" Compact="True" RemainingSeconds="1000" PhaseSeconds="1500"
+                                                 FaceBrush="#F9F8F4" InkBrush="#1C1C1A" WedgeBrush="#E8590C" NeedleBrush="#1C1C1A"/>
+                                </Border>
+                                <StackPanel Grid.Column="1" Margin="12,0,4,0" Spacing="2" VerticalAlignment="Center">
+                                    <TextBlock Text="Instrument" FontWeight="Bold" FontSize="14"/>
+                                    <TextBlock Classes="secondary" FontSize="12" TextWrapping="Wrap" Text="A desk timer with a dial, readout and hardware keys."/>
+                                </StackPanel>
+                            </Grid>
+                        </RadioButton>
+                    <UniformGrid Columns="3" Margin="0,8,0,0">
+                        <RadioButton Classes="segment" Margin="0,0,3,0" GroupName="mode" IsChecked="{Binding Theme, Mode=TwoWay, Converter={x:Static conv:EnumConverters.Equal}, ConverterParameter={x:Static s:AppTheme.System}}">
+                            <TextBlock Text="System"/>
+                        </RadioButton>
+                        <RadioButton Classes="segment" Margin="3,0" GroupName="mode" IsChecked="{Binding Theme, Mode=TwoWay, Converter={x:Static conv:EnumConverters.Equal}, ConverterParameter={x:Static s:AppTheme.Light}}">
+                            <TextBlock Text="Light"/>
+                        </RadioButton>
+                        <RadioButton Classes="segment" Margin="3,0,0,0" GroupName="mode" IsChecked="{Binding Theme, Mode=TwoWay, Converter={x:Static conv:EnumConverters.Equal}, ConverterParameter={x:Static s:AppTheme.Dark}}">
+                            <TextBlock Text="Dark"/>
+                        </RadioButton>
+                    </UniformGrid>
+                </StackPanel>
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</Window>

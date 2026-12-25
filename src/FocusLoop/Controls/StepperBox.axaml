@@ -1,0 +1,41 @@
+<!-- A value with - and + either side: hold a button to keep going, or click the value and type. Mistakes show right here. -->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="FocusLoop.Controls.StepperBox">
+    <UserControl.Styles>
+        <Style Selector="RepeatButton.step">
+            <Setter Property="Width" Value="34"/>
+            <Setter Property="Height" Value="34"/>
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="Delay" Value="400"/>
+            <Setter Property="Interval" Value="90"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="HorizontalContentAlignment" Value="Center"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="FontSize" Value="17"/>
+            <Setter Property="CornerRadius" Value="{DynamicResource ControlCornerRadius}"/>
+        </Style>
+        <Style Selector="TextBox#Box">
+            <Setter Property="MinHeight" Value="34"/>
+            <Setter Property="Height" Value="34"/>
+            <Setter Property="MinWidth" Value="0"/>
+            <Setter Property="Margin" Value="4,0"/>
+            <Setter Property="Padding" Value="2,0"/>
+            <Setter Property="TextAlignment" Value="Center"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+        </Style>
+        <Style Selector="TextBox#Box.invalid">
+            <Setter Property="BorderBrush" Value="{DynamicResource ErrorBrush}"/>
+        </Style>
+    </UserControl.Styles>
+
+    <StackPanel Width="190" Spacing="3">
+        <Grid ColumnDefinitions="34,*,34">
+            <RepeatButton x:Name="Less" Classes="step" Content="&#x2212;" Click="OnLessClicked"/>
+            <TextBox x:Name="Box" Grid.Column="1"/>
+            <RepeatButton x:Name="More" Grid.Column="2" Classes="step" Content="+" Click="OnMoreClicked"/>
+        </Grid>
+        <TextBlock x:Name="Problem" IsVisible="False" FontSize="11" TextAlignment="Center" TextWrapping="Wrap"
+                   Foreground="{DynamicResource ErrorBrush}"/>
+    </StackPanel>
+</UserControl>

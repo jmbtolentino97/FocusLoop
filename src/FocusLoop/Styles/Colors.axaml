@@ -1,0 +1,63 @@
+<!-- Classic colour palette, and the base every design starts from. Every brush exists in a Light and a Dark
+     variant; reference them with DynamicResource. Themes/*.axaml override these keys. -->
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ResourceDictionary.ThemeDictionaries>
+        <ResourceDictionary x:Key="Light">
+            <SolidColorBrush x:Key="AppBackgroundBrush" Color="#F5F6F8"/>
+            <SolidColorBrush x:Key="CardBrush" Color="#FFFFFF"/>
+            <SolidColorBrush x:Key="CardBorderBrush" Color="#E6E8EC"/>
+            <SolidColorBrush x:Key="SubtleFillBrush" Color="#E9EBEF"/>
+            <SolidColorBrush x:Key="SubtleFillHoverBrush" Color="#DEE1E6"/>
+            <SolidColorBrush x:Key="TextPrimaryBrush" Color="#15171C"/>
+            <SolidColorBrush x:Key="TextSecondaryBrush" Color="#6B7280"/>
+            <SolidColorBrush x:Key="TrackBrush" Color="#E4E7EC"/>
+            <SolidColorBrush x:Key="OnAccentBrush" Color="#FFFFFF"/>
+            <SolidColorBrush x:Key="ErrorBrush" Color="#C62828"/>
+            <SolidColorBrush x:Key="ErrorSoftBrush" Color="#FDECEC"/>
+
+            <SolidColorBrush x:Key="ChartBarBrush" Color="#E5533D"/>
+            <SolidColorBrush x:Key="FocusBrush" Color="#E5533D"/>
+            <SolidColorBrush x:Key="FocusSoftBrush" Color="#FCE9E6"/>
+            <Color x:Key="ShortBreakColor">#1F9D74</Color>
+            <Color x:Key="LongBreakColor">#3B6FE0</Color>
+            <SolidColorBrush x:Key="ShortBreakBrush" Color="#1F9D74"/>
+            <SolidColorBrush x:Key="ShortBreakSoftBrush" Color="#E2F4EE"/>
+            <SolidColorBrush x:Key="LongBreakBrush" Color="#3B6FE0"/>
+            <SolidColorBrush x:Key="LongBreakSoftBrush" Color="#E6EDFC"/>
+
+            <!-- Progress-ring tracks: the phase colour, tinted so the filled arc still stands out. -->
+            <SolidColorBrush x:Key="FocusTrackBrush" Color="#F6D3CC"/>
+            <SolidColorBrush x:Key="ShortBreakTrackBrush" Color="#C8E9DD"/>
+            <SolidColorBrush x:Key="LongBreakTrackBrush" Color="#D3DFF9"/>
+        </ResourceDictionary>
+
+        <ResourceDictionary x:Key="Dark">
+            <SolidColorBrush x:Key="AppBackgroundBrush" Color="#121418"/>
+            <SolidColorBrush x:Key="CardBrush" Color="#1B1E24"/>
+            <SolidColorBrush x:Key="CardBorderBrush" Color="#272B33"/>
+            <SolidColorBrush x:Key="SubtleFillBrush" Color="#262A31"/>
+            <SolidColorBrush x:Key="SubtleFillHoverBrush" Color="#30353D"/>
+            <SolidColorBrush x:Key="TextPrimaryBrush" Color="#F1F3F6"/>
+            <SolidColorBrush x:Key="TextSecondaryBrush" Color="#9AA3AF"/>
+            <SolidColorBrush x:Key="TrackBrush" Color="#262A31"/>
+            <SolidColorBrush x:Key="OnAccentBrush" Color="#FFFFFF"/>
+            <SolidColorBrush x:Key="ErrorBrush" Color="#FF7B7B"/>
+            <SolidColorBrush x:Key="ErrorSoftBrush" Color="#3A1F22"/>
+
+            <SolidColorBrush x:Key="ChartBarBrush" Color="#EE5F47"/>
+            <SolidColorBrush x:Key="FocusBrush" Color="#FF6F59"/>
+            <SolidColorBrush x:Key="FocusSoftBrush" Color="#3A2421"/>
+            <Color x:Key="ShortBreakColor">#34C892</Color>
+            <Color x:Key="LongBreakColor">#6E9BFF</Color>
+            <SolidColorBrush x:Key="ShortBreakBrush" Color="#34C892"/>
+            <SolidColorBrush x:Key="ShortBreakSoftBrush" Color="#183329"/>
+            <SolidColorBrush x:Key="LongBreakBrush" Color="#6E9BFF"/>
+            <SolidColorBrush x:Key="LongBreakSoftBrush" Color="#1C2742"/>
+
+            <SolidColorBrush x:Key="FocusTrackBrush" Color="#4A2B26"/>
+            <SolidColorBrush x:Key="ShortBreakTrackBrush" Color="#1D4135"/>
+            <SolidColorBrush x:Key="LongBreakTrackBrush" Color="#243457"/>
+        </ResourceDictionary>
+    </ResourceDictionary.ThemeDictionaries>
+</ResourceDictionary>

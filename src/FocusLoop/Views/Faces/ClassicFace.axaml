@@ -1,0 +1,119 @@
+<!-- Classic: a progress ring with the time inside, and pill buttons. -->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:FocusLoop.ViewModels"
+             xmlns:c="clr-namespace:FocusLoop.Controls"
+             xmlns:f="clr-namespace:FocusLoop.Views.Faces"
+             x:Class="FocusLoop.Views.Faces.ClassicFace"
+             x:DataType="vm:MainViewModel">
+    <UserControl.Styles>
+        <Style Selector="Border#PhaseChip">
+            <Setter Property="Background" Value="{Binding $self.(c:PhaseBrushes.AccentSoft)}"/>
+            <Setter Property="Transitions">
+                <Transitions>
+                    <BrushTransition Property="Background" Duration="0:0:0.25"/>
+                </Transitions>
+            </Setter>
+        </Style>
+        <!-- Paused: fade the countdown so the state is obvious at a glance. -->
+        <Style Selector="Grid#Countdown > c|ProgressArc, TextBlock#TimeText">
+            <Setter Property="Transitions">
+                <Transitions>
+                    <DoubleTransition Property="Opacity" Duration="0:0:0.2"/>
+                </Transitions>
+            </Setter>
+        </Style>
+        <Style Selector="Grid#Countdown.paused > c|ProgressArc, Grid#Countdown.paused TextBlock#TimeText">
+            <Setter Property="Opacity" Value="0.45"/>
+        </Style>
+        <!-- The header has to fit a full row of dots, the session text and four icons. -->
+        <Style Selector="f|FaceToolbar Button.icon">
+            <Setter Property="Width" Value="32"/>
+            <Setter Property="Height" Value="32"/>
+        </Style>
+        <Style Selector="Ellipse.dot">
+            <Setter Property="Width" Value="8"/>
+            <Setter Property="Height" Value="8"/>
+            <Setter Property="Fill" Value="{DynamicResource TrackBrush}"/>
+        </Style>
+        <Style Selector="Ellipse.dot.current">
+            <Setter Property="Fill" Value="Transparent"/>
+            <Setter Property="Stroke" Value="{Binding $self.(c:PhaseBrushes.Accent)}"/>
+            <Setter Property="StrokeThickness" Value="1.5"/>
+        </Style>
+        <Style Selector="Ellipse.dot.done">
+            <Setter Property="Fill" Value="{Binding $self.(c:PhaseBrushes.Accent)}"/>
+            <Setter Property="StrokeThickness" Value="0"/>
+        </Style>
+    </UserControl.Styles>
+
+    <Grid RowDefinitions="Auto,*" Margin="20,12,20,20">
+        <!-- Header: cycle progress and window actions -->
+        <Grid ColumnDefinitions="*,Auto">
+            <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                <ItemsControl ItemsSource="{Binding SessionDots}" VerticalAlignment="Center">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <StackPanel Orientation="Horizontal" Spacing="4"/>
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:SessionDot">
+                            <Ellipse Classes="dot" Classes.done="{Binding IsDone}" Classes.current="{Binding IsCurrent}"/>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <TextBlock Classes="caption" Text="{Binding SessionText}" VerticalAlignment="Center"/>
+            </StackPanel>
+            <f:FaceToolbar Grid.Column="1"/>
+        </Grid>
+
+        <!-- Countdown and controls, centred together as one group -->
+        <StackPanel Grid.Row="1" VerticalAlignment="Center" Spacing="36" Margin="0,0,0,8">
+            <Grid x:Name="Countdown" Width="264" Height="264" HorizontalAlignment="Center"
+                  Classes.paused="{Binding IsPaused}">
+                <c:ProgressArc Progress="{Binding Progress}"
+                               Thickness="10"
+                               TrackBrush="{Binding $self.(c:PhaseBrushes.Track)}"
+                               ArcBrush="{Binding $self.(c:PhaseBrushes.Accent)}"/>
+                <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="2">
+                    <Border x:Name="PhaseChip" HorizontalAlignment="Center" CornerRadius="11" Padding="10,3">
+                        <TextBlock Text="{Binding PhaseLabel}" FontSize="12" FontWeight="SemiBold"
+                                   Foreground="{Binding $parent[Window].(c:PhaseBrushes.Accent)}"/>
+                    </Border>
+                    <TextBlock x:Name="TimeText" Text="{Binding RemainingText}" HorizontalAlignment="Center"
+                               FontSize="60" FontWeight="Medium" FontFeatures="tnum" LetterSpacing="-1.5"/>
+                    <TextBlock Classes="secondary" Text="{Binding StatusText}" HorizontalAlignment="Center" FontSize="13"/>
+                </StackPanel>
+            </Grid>
+
+            <!-- The main button stays centred; secondary actions sit either side of it. -->
+            <Grid ColumnDefinitions="*,Auto,*" Height="48">
+                <Button Grid.Column="0" Classes="pill secondary circle" HorizontalAlignment="Right" Margin="0,0,14,0"
+                        ToolTip.Tip="Reset" Command="{Binding ResetCommand}" IsVisible="{Binding CanReset}">
+                    <PathIcon Data="{StaticResource IconReset}"/>
+                </Button>
+
+                <Panel Grid.Column="1">
+                    <Button Classes="pill primary" MinWidth="164" Command="{Binding PlayCommand}" IsVisible="{Binding CanPlay}">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <PathIcon Data="{StaticResource IconPlay}"/>
+                            <TextBlock Text="{Binding PlayLabel}"/>
+                        </StackPanel>
+                    </Button>
+                    <Button Classes="pill primary" MinWidth="164" Command="{Binding PauseCommand}" IsVisible="{Binding CanPause}">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <PathIcon Data="{StaticResource IconPause}"/>
+                            <TextBlock Text="Pause"/>
+                        </StackPanel>
+                    </Button>
+                </Panel>
+
+                <Button Grid.Column="2" Classes="pill secondary circle" HorizontalAlignment="Left" Margin="14,0,0,0"
+                        ToolTip.Tip="{Binding SkipTip}" Command="{Binding SkipCommand}" IsVisible="{Binding CanSkip}">
+                    <PathIcon Data="{StaticResource IconSkip}"/>
+                </Button>
+            </Grid>
+        </StackPanel>
+    </Grid>
+</UserControl>

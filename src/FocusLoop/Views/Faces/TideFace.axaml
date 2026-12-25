@@ -1,0 +1,106 @@
+<!-- Tide: a poster. The stage bleeds to the window's edges; controls are solid blocks butted against it. -->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:FocusLoop.ViewModels"
+             xmlns:c="clr-namespace:FocusLoop.Controls"
+             xmlns:f="clr-namespace:FocusLoop.Views.Faces"
+             xmlns:conv="clr-namespace:FocusLoop.Converters"
+             x:Class="FocusLoop.Views.Faces.TideFace"
+             x:DataType="vm:MainViewModel">
+    <UserControl.Styles>
+        <Style Selector="Rectangle.block">
+            <Setter Property="Width" Value="11"/>
+            <Setter Property="Height" Value="11"/>
+            <Setter Property="Fill" Value="{DynamicResource TrackBrush}"/>
+        </Style>
+        <Style Selector="Rectangle.block.current">
+            <Setter Property="Fill" Value="Transparent"/>
+            <Setter Property="Stroke" Value="{Binding $self.(c:PhaseBrushes.Accent)}"/>
+            <Setter Property="StrokeThickness" Value="3"/>
+        </Style>
+        <Style Selector="Rectangle.block.done">
+            <Setter Property="Fill" Value="{Binding $self.(c:PhaseBrushes.Accent)}"/>
+            <Setter Property="StrokeThickness" Value="0"/>
+        </Style>
+        <Style Selector="Button.slab">
+            <Setter Property="Background" Value="{DynamicResource TextPrimaryBrush}"/>
+            <Setter Property="Foreground" Value="{DynamicResource AppBackgroundBrush}"/>
+            <Setter Property="HorizontalAlignment" Value="Stretch"/>
+            <Setter Property="VerticalAlignment" Value="Stretch"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FontFamily" Value="{DynamicResource TideDisplayFont}"/>
+            <Setter Property="FontSize" Value="26"/>
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Border Background="{TemplateBinding Background}">
+                        <ContentPresenter Content="{TemplateBinding Content}" Foreground="{TemplateBinding Foreground}"
+                                          HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                </ControlTemplate>
+            </Setter>
+        </Style>
+        <Style Selector="Button.slab:pointerover">
+            <Setter Property="Background" Value="{Binding $self.(c:PhaseBrushes.Accent)}"/>
+            <Setter Property="Foreground" Value="{DynamicResource OnAccentBrush}"/>
+        </Style>
+        <Style Selector="Button.slab.side">
+            <Setter Property="Width" Value="72"/>
+            <Setter Property="Background" Value="{DynamicResource SubtleFillBrush}"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}"/>
+        </Style>
+        <Style Selector="Button.slab PathIcon">
+            <Setter Property="Width" Value="20"/>
+            <Setter Property="Height" Value="20"/>
+        </Style>
+    </UserControl.Styles>
+
+    <Grid RowDefinitions="52,*,76">
+        <Grid ColumnDefinitions="*,Auto" Margin="20,0,10,0">
+            <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                <ItemsControl ItemsSource="{Binding SessionDots}" VerticalAlignment="Center">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <StackPanel Orientation="Horizontal" Spacing="3"/>
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:SessionDot">
+                            <Rectangle Classes="block" Classes.done="{Binding IsDone}" Classes.current="{Binding IsCurrent}"/>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <TextBlock Text="{Binding SessionText, Converter={x:Static conv:TextConverters.Upper}}" VerticalAlignment="Center"
+                           FontFamily="{DynamicResource TideDisplayFont}" FontSize="15" LetterSpacing="0.6"/>
+            </StackPanel>
+            <f:FaceToolbar Grid.Column="1" VerticalAlignment="Center"/>
+        </Grid>
+
+        <c:TideDisplay Grid.Row="1"
+                       FontFamily="{DynamicResource TideDisplayFont}"
+                       Text="{Binding RemainingText}"
+                       Label="{Binding PhaseLabel, Converter={x:Static conv:TextConverters.Upper}}"
+                       Caption="{Binding StatusText, Converter={x:Static conv:TextConverters.Upper}}"
+                       Progress="{Binding Progress}"
+                       IsPaused="{Binding IsPaused}"
+                       Stacked="True"
+                       PageBrush="{DynamicResource AppBackgroundBrush}"
+                       TideBrush="{Binding $self.(c:PhaseBrushes.Accent)}"
+                       InkOnPage="{Binding $self.(c:PhaseBrushes.Accent)}"
+                       InkOnTide="{DynamicResource OnAccentBrush}"/>
+
+        <Grid Grid.Row="2" ColumnDefinitions="Auto,*,Auto">
+            <Button Classes="slab side" ToolTip.Tip="Reset" Command="{Binding ResetCommand}" IsVisible="{Binding CanReset}">
+                <PathIcon Data="{StaticResource IconReset}"/>
+            </Button>
+            <Button Grid.Column="1" Classes="slab" Command="{Binding PlayCommand}" IsVisible="{Binding CanPlay}">
+                <TextBlock Text="{Binding PlayLabel, Converter={x:Static conv:TextConverters.Upper}}" LetterSpacing="0.8"/>
+            </Button>
+            <Button Grid.Column="1" Classes="slab" Command="{Binding PauseCommand}" IsVisible="{Binding CanPause}">
+                <TextBlock Text="PAUSE" LetterSpacing="0.8"/>
+            </Button>
+            <Button Grid.Column="2" Classes="slab side" ToolTip.Tip="{Binding SkipTip}" Command="{Binding SkipCommand}" IsVisible="{Binding CanSkip}">
+                <PathIcon Data="{StaticResource IconSkip}"/>
+            </Button>
+        </Grid>
+    </Grid>
+</UserControl>

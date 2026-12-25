@@ -1,0 +1,125 @@
+<!-- Instrument: moulded plastic and machined metal. Quiet neutrals, one safety-orange signal, a cockpit typeface. -->
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:c="clr-namespace:FocusLoop.Controls">
+    <Styles.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.ThemeDictionaries>
+                <ResourceDictionary x:Key="Light">
+                    <LinearGradientBrush x:Key="AppBackgroundBrush" StartPoint="0%,0%" EndPoint="0%,100%">
+                        <GradientStop Offset="0" Color="#ECEAE4"/>
+                        <GradientStop Offset="1" Color="#DEDBD4"/>
+                    </LinearGradientBrush>
+                    <SolidColorBrush x:Key="CardBrush" Color="#F3F1EC"/>
+                    <SolidColorBrush x:Key="CardBorderBrush" Color="#CBC8C0"/>
+                    <SolidColorBrush x:Key="SubtleFillBrush" Color="#D6D3CB"/>
+                    <SolidColorBrush x:Key="SubtleFillHoverBrush" Color="#CAC7BE"/>
+                    <SolidColorBrush x:Key="TextPrimaryBrush" Color="#1C1C1A"/>
+                    <SolidColorBrush x:Key="TextSecondaryBrush" Color="#66635B"/>
+                    <SolidColorBrush x:Key="TrackBrush" Color="#CFCCC4"/>
+                    <SolidColorBrush x:Key="OnAccentBrush" Color="#FFFFFF"/>
+                    <SolidColorBrush x:Key="ChartBarBrush" Color="#E8590C"/>
+                    <SolidColorBrush x:Key="FocusBrush" Color="#E8590C"/>
+                    <SolidColorBrush x:Key="FocusSoftBrush" Color="#F6DFCF"/>
+                    <SolidColorBrush x:Key="FocusTrackBrush" Color="#EDC8AE"/>
+                    <Color x:Key="ShortBreakColor">#2F8F5B</Color>
+                    <Color x:Key="LongBreakColor">#2F76D2</Color>
+                    <SolidColorBrush x:Key="ShortBreakBrush" Color="#2F8F5B"/>
+                    <SolidColorBrush x:Key="ShortBreakSoftBrush" Color="#D5E9DC"/>
+                    <SolidColorBrush x:Key="ShortBreakTrackBrush" Color="#B5D9C3"/>
+                    <SolidColorBrush x:Key="LongBreakBrush" Color="#2F76D2"/>
+                    <SolidColorBrush x:Key="LongBreakSoftBrush" Color="#D5E2F3"/>
+                    <SolidColorBrush x:Key="LongBreakTrackBrush" Color="#B6CEEC"/>
+
+                    <SolidColorBrush x:Key="DialFaceBrush" Color="#F9F8F4"/>
+                    <LinearGradientBrush x:Key="BezelBrush" StartPoint="15%,0%" EndPoint="85%,100%">
+                        <GradientStop Offset="0" Color="#FFFFFF"/>
+                        <GradientStop Offset="0.5" Color="#D3D0C8"/>
+                        <GradientStop Offset="1" Color="#A8A59C"/>
+                    </LinearGradientBrush>
+                    <SolidColorBrush x:Key="LampOffBrush" Color="#BDBAB1"/>
+                    <SolidColorBrush x:Key="KeyWellBrush" Color="#B6B3AA"/>
+                    <SolidColorBrush x:Key="KeyEdgeBrush" Color="#55FFFFFF"/>
+                    <SolidColorBrush x:Key="KeyCapBrush" Color="#F2F0EB"/>
+                    <SolidColorBrush x:Key="KeyCapHoverBrush" Color="#FBFAF7"/>
+                    <SolidColorBrush x:Key="KeyDisabledBrush" Color="#ADAAA1"/>
+                </ResourceDictionary>
+                <ResourceDictionary x:Key="Dark">
+                    <LinearGradientBrush x:Key="AppBackgroundBrush" StartPoint="0%,0%" EndPoint="0%,100%">
+                        <GradientStop Offset="0" Color="#222325"/>
+                        <GradientStop Offset="1" Color="#17181A"/>
+                    </LinearGradientBrush>
+                    <SolidColorBrush x:Key="CardBrush" Color="#2A2B2D"/>
+                    <SolidColorBrush x:Key="CardBorderBrush" Color="#3B3D3F"/>
+                    <SolidColorBrush x:Key="SubtleFillBrush" Color="#36383A"/>
+                    <SolidColorBrush x:Key="SubtleFillHoverBrush" Color="#424447"/>
+                    <SolidColorBrush x:Key="TextPrimaryBrush" Color="#ECEAE3"/>
+                    <SolidColorBrush x:Key="TextSecondaryBrush" Color="#98968E"/>
+                    <SolidColorBrush x:Key="TrackBrush" Color="#36383A"/>
+                    <SolidColorBrush x:Key="OnAccentBrush" Color="#14110D"/>
+                    <SolidColorBrush x:Key="ChartBarBrush" Color="#EE5C0C"/>
+                    <SolidColorBrush x:Key="FocusBrush" Color="#FF6A1A"/>
+                    <SolidColorBrush x:Key="FocusSoftBrush" Color="#3B2415"/>
+                    <SolidColorBrush x:Key="FocusTrackBrush" Color="#55321C"/>
+                    <Color x:Key="ShortBreakColor">#3CC47C</Color>
+                    <Color x:Key="LongBreakColor">#5A9BF0</Color>
+                    <SolidColorBrush x:Key="ShortBreakBrush" Color="#3CC47C"/>
+                    <SolidColorBrush x:Key="ShortBreakSoftBrush" Color="#17321F"/>
+                    <SolidColorBrush x:Key="ShortBreakTrackBrush" Color="#20492F"/>
+                    <SolidColorBrush x:Key="LongBreakBrush" Color="#5A9BF0"/>
+                    <SolidColorBrush x:Key="LongBreakSoftBrush" Color="#182A42"/>
+                    <SolidColorBrush x:Key="LongBreakTrackBrush" Color="#223C5E"/>
+
+                    <SolidColorBrush x:Key="DialFaceBrush" Color="#101112"/>
+                    <LinearGradientBrush x:Key="BezelBrush" StartPoint="15%,0%" EndPoint="85%,100%">
+                        <GradientStop Offset="0" Color="#6A6C6F"/>
+                        <GradientStop Offset="0.5" Color="#3A3C3E"/>
+                        <GradientStop Offset="1" Color="#1E1F21"/>
+                    </LinearGradientBrush>
+                    <SolidColorBrush x:Key="LampOffBrush" Color="#434547"/>
+                    <SolidColorBrush x:Key="KeyWellBrush" Color="#0B0C0D"/>
+                    <SolidColorBrush x:Key="KeyEdgeBrush" Color="#22FFFFFF"/>
+                    <SolidColorBrush x:Key="KeyCapBrush" Color="#303234"/>
+                    <SolidColorBrush x:Key="KeyCapHoverBrush" Color="#3B3D40"/>
+                    <SolidColorBrush x:Key="KeyDisabledBrush" Color="#5C5E60"/>
+                </ResourceDictionary>
+            </ResourceDictionary.ThemeDictionaries>
+
+            <FontFamily x:Key="ContentControlThemeFontFamily">avares://FocusLoop/Assets/Fonts#B612</FontFamily>
+            <CornerRadius x:Key="ControlCornerRadius">5</CornerRadius>
+            <CornerRadius x:Key="OverlayCornerRadius">6</CornerRadius>
+            <CornerRadius x:Key="TileCornerRadius">9</CornerRadius>
+            <CornerRadius x:Key="ThumbCornerRadius">6</CornerRadius>
+        </ResourceDictionary>
+    </Styles.Resources>
+
+    <Style Selector="Window">
+        <Setter Property="FontFamily" Value="{DynamicResource InstrumentFont}"/>
+    </Style>
+
+    <Style Selector="TextBlock.caption">
+        <Setter Property="FontSize" Value="10"/>
+        <Setter Property="FontWeight" Value="Bold"/>
+        <Setter Property="LetterSpacing" Value="1.4"/>
+    </Style>
+
+    <Style Selector="Button.pill">
+        <Setter Property="CornerRadius" Value="7"/>
+        <Setter Property="FontSize" Value="12"/>
+        <Setter Property="FontWeight" Value="Bold"/>
+    </Style>
+
+    <Style Selector="Button.icon">
+        <Setter Property="Width" Value="32"/>
+        <Setter Property="Height" Value="32"/>
+        <Setter Property="CornerRadius" Value="7"/>
+    </Style>
+    <Style Selector="Button.icon PathIcon">
+        <Setter Property="Width" Value="15"/>
+        <Setter Property="Height" Value="15"/>
+    </Style>
+
+    <Style Selector="Border.card">
+        <Setter Property="CornerRadius" Value="8"/>
+    </Style>
+</Styles>

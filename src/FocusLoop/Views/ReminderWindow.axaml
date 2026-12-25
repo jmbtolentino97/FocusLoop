@@ -1,0 +1,96 @@
+<!-- The "you forgot the timer" banner. Deliberately loud, and it never times out: only running the timer, the user
+     closing it or the user returning to the main window removes it. Shares MainViewModel with the main window. Takes its fonts and colours from the
+     current design. -->
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="clr-namespace:FocusLoop.ViewModels"
+        xmlns:c="clr-namespace:FocusLoop.Controls"
+        x:Class="FocusLoop.Views.ReminderWindow"
+        x:DataType="vm:MainViewModel"
+        Title="Focus Loop reminder"
+        Width="680" Height="104"
+        CanResize="False"
+        Topmost="True"
+        ShowInTaskbar="False"
+        ShowActivated="False"
+        SystemDecorations="None"
+        WindowStartupLocation="Manual"
+        Classes.shortBreak="{Binding IsShortBreak}"
+        Classes.longBreak="{Binding IsLongBreak}">
+    <Window.Styles>
+        <Style Selector="Border#Banner">
+            <Setter Property="Background" Value="{Binding $self.(c:PhaseBrushes.Accent)}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource OnAccentBrush}"/>
+            <Setter Property="BorderThickness" Value="3"/>
+        </Style>
+        <Style Selector="Border#Banner TextBlock">
+            <Setter Property="Foreground" Value="{DynamicResource OnAccentBrush}"/>
+        </Style>
+        <Style Selector="Border#Banner PathIcon#Bell">
+            <Setter Property="Foreground" Value="{DynamicResource OnAccentBrush}"/>
+        </Style>
+        <Style Selector="Button#CloseButton">
+            <Setter Property="Margin" Value="8,0,-8,0"/>
+        </Style>
+        <Style Selector="Button#CloseButton PathIcon">
+            <Setter Property="Foreground" Value="{DynamicResource OnAccentBrush}"/>
+        </Style>
+        <Style Selector="Window.flash Button#CloseButton PathIcon">
+            <Setter Property="Foreground" Value="{Binding $self.(c:PhaseBrushes.Accent)}"/>
+        </Style>
+        <Style Selector="Button.action">
+            <Setter Property="Background" Value="{DynamicResource OnAccentBrush}"/>
+            <Setter Property="Foreground" Value="{Binding $self.(c:PhaseBrushes.Accent)}"/>
+            <!-- The pill's usual colour fade is slower than a flash, which left the button unreadable mid-swap. -->
+            <Setter Property="Transitions" Value="{x:Null}"/>
+        </Style>
+        <Style Selector="Button.action TextBlock">
+            <Setter Property="Foreground" Value="{Binding $parent[Button].Foreground}"/>
+        </Style>
+        <Style Selector="Button.action:pointerover">
+            <Setter Property="Opacity" Value="0.9"/>
+        </Style>
+
+        <!-- The attention burst: the colours swap. -->
+        <Style Selector="Window.flash Border#Banner">
+            <Setter Property="Background" Value="{DynamicResource OnAccentBrush}"/>
+            <Setter Property="BorderBrush" Value="{Binding $self.(c:PhaseBrushes.Accent)}"/>
+        </Style>
+        <Style Selector="Window.flash Border#Banner TextBlock">
+            <Setter Property="Foreground" Value="{Binding $self.(c:PhaseBrushes.Accent)}"/>
+        </Style>
+        <Style Selector="Window.flash Border#Banner PathIcon#Bell">
+            <Setter Property="Foreground" Value="{Binding $self.(c:PhaseBrushes.Accent)}"/>
+        </Style>
+        <Style Selector="Window.flash Button.action">
+            <Setter Property="Background" Value="{Binding $self.(c:PhaseBrushes.Accent)}"/>
+            <Setter Property="Foreground" Value="{DynamicResource OnAccentBrush}"/>
+        </Style>
+        <Style Selector="Window.flash Button.action TextBlock">
+            <Setter Property="Foreground" Value="{Binding $parent[Button].Foreground}"/>
+        </Style>
+    </Window.Styles>
+
+    <Border x:Name="Banner" Padding="20,0" ToolTip.Tip="Double-click to open Focus Loop" ToolTip.ShowDelay="1500">
+        <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto" VerticalAlignment="Center">
+            <PathIcon x:Name="Bell" Width="34" Height="34" Data="{StaticResource IconBell}"/>
+            <StackPanel Grid.Column="1" Margin="16,0" Spacing="2" VerticalAlignment="Center">
+                <TextBlock x:Name="ReminderTitle" Text="{Binding ReminderTitle}" FontSize="24" FontWeight="Bold" TextTrimming="CharacterEllipsis"/>
+                <TextBlock Text="{Binding ReminderDetail}" FontSize="13" TextTrimming="CharacterEllipsis"/>
+            </StackPanel>
+            <Button Grid.Column="2" Classes="pill action" MinWidth="150" Command="{Binding PlayCommand}">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <PathIcon Data="{StaticResource IconPlay}"/>
+                    <TextBlock Text="{Binding PlayLabel}"/>
+                </StackPanel>
+            </Button>
+            <Button Grid.Column="3" Classes="pill action circle" Margin="10,0,0,0" ToolTip.Tip="{Binding SkipTip}"
+                    Command="{Binding SkipCommand}" IsVisible="{Binding CanSkip}">
+                <PathIcon Data="{StaticResource IconSkip}"/>
+            </Button>
+            <Button x:Name="CloseButton" Grid.Column="4" Classes="icon" ToolTip.Tip="Close until the next reminder" Click="OnCloseClicked">
+                <PathIcon Data="{StaticResource IconClose}"/>
+            </Button>
+        </Grid>
+    </Border>
+</Window>
