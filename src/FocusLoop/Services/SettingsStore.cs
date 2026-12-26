@@ -30,6 +30,7 @@ public sealed class SettingsStore(string filePath)
         public const string ReminderInterval = nameof(ReminderInterval);
         public const string BreakNoticeLead = nameof(BreakNoticeLead);
         public const string FocusExtension = nameof(FocusExtension);
+        public const string CheckForUpdates = nameof(CheckForUpdates);
         public const string Theme = nameof(Theme);
         public const string Design = nameof(Design);
     }
@@ -80,6 +81,7 @@ public sealed class SettingsStore(string filePath)
             ReminderInterval = ReadDuration(json, Keys.ReminderInterval, new AppSettings().ReminderInterval),
             BreakNoticeLead = ReadDuration(json, Keys.BreakNoticeLead, BreakNotice.DefaultLead),
             FocusExtension = ReadDuration(json, Keys.FocusExtension, new AppSettings().FocusExtension),
+            CheckForUpdates = ReadBool(json, Keys.CheckForUpdates, true),
             Theme = ReadEnum(json, Keys.Theme, AppTheme.System),
             Design = ReadEnum(json, Keys.Design, AppDesign.Classic),
         };
@@ -104,6 +106,7 @@ public sealed class SettingsStore(string filePath)
             [Keys.ReminderInterval] = settings.ReminderInterval.ToString(DurationFormat, CultureInfo.InvariantCulture),
             [Keys.BreakNoticeLead] = settings.BreakNoticeLead.ToString(DurationFormat, CultureInfo.InvariantCulture),
             [Keys.FocusExtension] = settings.FocusExtension.ToString(DurationFormat, CultureInfo.InvariantCulture),
+            [Keys.CheckForUpdates] = settings.CheckForUpdates,
             [Keys.Theme] = settings.Theme.ToString(),
             [Keys.Design] = settings.Design.ToString(),
         };

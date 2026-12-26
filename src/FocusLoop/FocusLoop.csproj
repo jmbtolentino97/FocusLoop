@@ -1,6 +1,13 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
+    <!-- Raise this for every release. The installer takes its version from here, and the app compares it with the newest release. -->
+    <Version>1.1.0</Version>
+    <!-- The name Windows shows, e.g. in Task Manager. -->
+    <AssemblyTitle>Focus Loop</AssemblyTitle>
+    <Product>Focus Loop</Product>
+    <!-- Where the app looks for new versions. Building with -p:UpdateFeed=http://localhost:... tries updating without publishing. -->
+    <UpdateFeed Condition="'$(UpdateFeed)' == ''">https://api.github.com/repos/jmbtolentino97/FocusLoop/releases/latest</UpdateFeed>
     <!-- Windows builds use the Windows TFM for native toast notifications; other platforms build without them.
          Override with -p:WindowsToasts=true|false (e.g. to compile-check the Windows build elsewhere). -->
     <WindowsToasts Condition="'$(WindowsToasts)' == ''">$([MSBuild]::IsOSPlatform('Windows'))</WindowsToasts>
@@ -29,6 +36,10 @@
   <ItemGroup>
     <AvaloniaResource Include="Assets\Fonts\*.ttf" />
     <AvaloniaResource Include="Assets\Logo\focusloop.ico" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <AssemblyMetadata Include="UpdateFeed" Value="$(UpdateFeed)" />
   </ItemGroup>
 
   <ItemGroup>

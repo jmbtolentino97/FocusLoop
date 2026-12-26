@@ -45,6 +45,9 @@ public sealed record AppSettings
     /// <summary>How much time the break notice's extend button adds to the focus session.</summary>
     public TimeSpan FocusExtension { get; init; } = TimeSpan.FromMinutes(5);
 
+    /// <summary>Look for new versions once a day. The user can always look themselves, in Settings.</summary>
+    public bool CheckForUpdates { get; init; } = true;
+
     public AppTheme Theme { get; init; } = AppTheme.System;
 
     public AppDesign Design { get; init; } = AppDesign.Classic;

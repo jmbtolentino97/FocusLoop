@@ -78,6 +78,14 @@
             </ControlTemplate>
         </Setter>
     </Style>
+    <!-- A lower pill, for windows where the buttons aren't the main thing. -->
+    <Style Selector="Button.pill.compact">
+        <Setter Property="Height" Value="36"/>
+        <Setter Property="MinWidth" Value="0"/>
+        <Setter Property="Padding" Value="16,0"/>
+        <Setter Property="CornerRadius" Value="18"/>
+        <Setter Property="FontSize" Value="13"/>
+    </Style>
     <Style Selector="Button.pill:pressed">
         <Setter Property="RenderTransform" Value="scale(0.97)"/>
     </Style>

@@ -1,0 +1,10 @@
+# What's new in Focus Loop
+
+The section for a version becomes its release notes, which the app shows before updating. Keep it short and about what
+people will notice.
+
+## 1.1.0
+
+- Focus Loop now tells you when a new version is out. Update right away, when you close the app, or later. It never asks during a session or a break.
+- See your version and check for updates yourself in Settings → Updates. You can turn automatic checks off there.
+- Fixed: the mini timer could end up behind other windows after a reminder.

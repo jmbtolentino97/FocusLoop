@@ -4,6 +4,7 @@ Exactly how everything behaves, and how the code is organised. For the overview,
 
 - [Behaviour](#behaviour)
 - [Build and project layout](#build-and-project-layout)
+- [Publishing a new version](#publishing-a-new-version)
 - [Design notes](#design-notes)
 
 ## Behaviour
@@ -53,6 +54,18 @@ Exactly how everything behaves, and how the code is organised. For the overview,
   - **Instrument**: a desk timer. One turn of the dial is the phase's exact length, so the hand always starts at the top
     and the wedge shrinks back to it as time runs out. Also has a readout window, phase lamps and hardware keys.
 - Mode (Settings → Appearance): System (follows the OS light/dark setting), Light or Dark.
+- **Updates** (Settings → Updates): an installed copy asks GitHub for the newest release shortly after it starts and then once
+  a day, unless **Check for updates automatically** is off. If there's a newer one, a window shows what's new and offers:
+  - **Update now**: downloads the installer, runs it, and opens the new version. Windows asks for permission first; refusing
+    leaves everything as it was.
+  - **Update on close**: downloads it quietly, and installs it once the app is closed. Not when Windows is shutting down: then
+    the app offers it again next time.
+  - **Remind me later** (or closing the window): asks again after a day, or the next time the app starts.
+
+  The window only appears while no session or break is running or paused, next to the main window and without taking focus.
+  Nothing is downloaded before a choice is made. A download only runs if its SHA-256 fingerprint is the one GitHub published.
+  Apart from this check and the download, the app doesn't use the network. Copies that weren't installed, and Linux, don't
+  check.
 - Settings can be changed at any time and apply as they're made. A session already under way keeps its length; new durations
   apply from the next one. Durations step with − and + (hold to repeat), or take typed forms like `25`, `45 sec` or `1h 30m`.
   They're stored in `%APPDATA%\FocusLoop\settings.json`
@@ -63,24 +76,52 @@ Exactly how everything behaves, and how the code is organised. For the overview,
 ```sh
 dotnet run --project src/FocusLoop   # run the app
 dotnet test                          # run the tests
+installer/build.ps1                  # make the Windows installer in dist/
 ```
+
+The installer needs Windows and [Inno Setup 6](https://jrsoftware.org/isinfo.php) (`winget install JRSoftware.InnoSetup`). It
+installs to Program Files with .NET included. Running a newer one replaces the installed version. Updating and uninstalling
+both leave settings and history alone.
 
 On Windows the app targets `net10.0-windows10.0.19041.0` to show toast notifications. On other platforms it targets plain
 `net10.0` without notifications. To compile-check the Windows build elsewhere: `dotnet build src/FocusLoop -p:WindowsToasts=true`.
 
 | Path | Purpose |
 | --- | --- |
-| `src/FocusLoop.Core` | UI-free timer logic: `PomodoroTimer` state machine, `IdleReminder`, `ActivityLog`, `ActivityStats`, `TimerSettings`, `DurationFormat`. Fully unit-tested. |
+| `src/FocusLoop.Core` | UI-free timer logic: `PomodoroTimer` state machine, `IdleReminder`, `ActivityLog`, `ActivityStats`, `TimerSettings`, `DurationFormat`, and for updates `AppUpdater`, `GitHubReleaseFeed`, `AppRelease`. Fully unit-tested. |
 | `src/FocusLoop` | Avalonia app (MVVM): `Views/`, `ViewModels/`, `Controls/`, `Services/SettingsStore`, `Notifications/`. |
 | `src/FocusLoop/Themes` | Per-theme palette, fonts and control styles, layered over `Styles/` by `ThemeService`. |
 | `src/FocusLoop/Views/Faces` | The main window's layout for each theme. All of them bind to the same `MainViewModel`. |
 | `src/FocusLoop/Assets` | Bundled fonts (Anton, Barlow, B612) with their SIL Open Font License texts, and the logo. `Logo/logo.svg` is the master; `Logo/logo-small.svg` is a bolder cut for sizes up to 32px. `focusloop.ico` is built from both. |
 | `tests/FocusLoop.Core.Tests` | xUnit tests for the core, using a fake clock. |
 | `docs/screenshots` | The images in the README. |
+| `installer` | `FocusLoop.iss` describes the Windows installer, and `build.ps1` publishes the app and packs it. |
+| `.github/workflows/release.yml` | Builds and publishes a release when a version tag is pushed. |
+
+## Publishing a new version
+
+1. Raise `<Version>` in `src/FocusLoop/FocusLoop.csproj`.
+2. Add a section for it to `CHANGELOG.md`. People see it in the app before they update.
+3. Commit and push, then push a tag with the same version:
+
+   ```sh
+   git tag v1.2.0
+   git push origin v1.2.0
+   ```
+
+GitHub then runs the tests, builds the installer and publishes the release. It stops if the tag, the version and the
+changelog don't match. Installed copies find the new version within a day.
+
+To try updating without publishing, build an older version with `-p:Version=1.0.0 -p:UpdateFeed=http://localhost:8080/latest`,
+install it, and serve an answer in the shape of
+[GitHub's](https://docs.github.com/en/rest/releases/releases#get-the-latest-release) at that address.
 
 ## Design notes
 
 - `PomodoroTimer` owns no threads. The UI calls `Tick()` from a `DispatcherTimer`, and each tick adds the elapsed
   wall-clock time (from an injectable `TimeProvider`). Everything runs on the UI thread, the countdown doesn't drift,
   and time keeps passing while the machine sleeps. If the clock is set backwards, that jump is ignored.
+- `AppUpdater` decides everything about updates and is tested without a network or an installer. The installer does the
+  replacing, because a running program can't replace its own files: it closes the app, swaps the files and opens it again.
+  Before opening it, the installer waits for the virus scan that new files get, since that briefly locks them.
 - `TimerSettings` validates on construction, so an invalid configuration can't reach the timer.

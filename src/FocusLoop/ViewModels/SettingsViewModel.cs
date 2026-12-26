@@ -19,10 +19,11 @@ public sealed class SettingsViewModel : ObservableObject
     private readonly bool _isLoaded;
     private bool _hasUnsavedChanges;
 
-    public SettingsViewModel(AppSettings current, SettingsStore store, bool isTimerActive)
+    public SettingsViewModel(AppSettings current, SettingsStore store, UpdateViewModel updates, bool isTimerActive)
     {
         _store = store;
         _original = current;
+        Updates = updates;
         IsTimerActive = isTimerActive;
         _saveTimer = new DispatcherTimer { Interval = SaveDelay };
         _saveTimer.Tick += (_, _) => Save();
@@ -39,6 +40,7 @@ public sealed class SettingsViewModel : ObservableObject
         ReminderSeconds = Seconds(current.ReminderInterval);
         BreakNoticeSeconds = Seconds(current.BreakNoticeLead);
         FocusExtensionSeconds = Seconds(current.FocusExtension);
+        CheckForUpdates = current.CheckForUpdates;
         Theme = current.Theme;
         Design = current.Design;
         _isLoaded = true;
@@ -49,6 +51,8 @@ public sealed class SettingsViewModel : ObservableObject
 
     /// <summary>A session is under way, so it keeps its length and changed durations apply from the next one.</summary>
     public bool IsTimerActive { get; }
+
+    public UpdateViewModel Updates { get; }
 
     public long MaxSessions => TimerSettings.MaxSessionsBeforeLongBreak;
     public long MinSessions => TimerSettings.MinSessionsBeforeLongBreak;
@@ -64,6 +68,7 @@ public sealed class SettingsViewModel : ObservableObject
     public long ReminderSeconds { get; set => Change(ref field, value); }
     public long BreakNoticeSeconds { get; set => Change(ref field, value); }
     public long FocusExtensionSeconds { get; set => Change(ref field, value); }
+    public bool CheckForUpdates { get; set => Change(ref field, value); }
     public AppTheme Theme { get; set => Change(ref field, value); }
     public AppDesign Design { get; set => Change(ref field, value); }
 
@@ -119,6 +124,7 @@ public sealed class SettingsViewModel : ObservableObject
         ReminderInterval = TimeSpan.FromSeconds(ReminderSeconds),
         BreakNoticeLead = TimeSpan.FromSeconds(BreakNoticeSeconds),
         FocusExtension = TimeSpan.FromSeconds(FocusExtensionSeconds),
+        CheckForUpdates = CheckForUpdates,
         Theme = Theme,
         Design = Design,
     };

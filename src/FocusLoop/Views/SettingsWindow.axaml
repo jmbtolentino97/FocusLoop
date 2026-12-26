@@ -6,6 +6,7 @@
         xmlns:vm="clr-namespace:FocusLoop.ViewModels"
         xmlns:s="clr-namespace:FocusLoop.Services"
         xmlns:c="clr-namespace:FocusLoop.Controls"
+        xmlns:v="clr-namespace:FocusLoop.Views"
         xmlns:conv="clr-namespace:FocusLoop.Converters"
         mc:Ignorable="d"
         x:Class="FocusLoop.Views.SettingsWindow"
@@ -112,6 +113,9 @@
                     </RadioButton>
                     <RadioButton x:Name="AppearanceNav" Classes="nav" GroupName="page">
                         <TextBlock Text="Appearance"/>
+                    </RadioButton>
+                    <RadioButton x:Name="UpdatesNav" Classes="nav" GroupName="page">
+                        <TextBlock Text="Updates"/>
                     </RadioButton>
                 </StackPanel>
                 <Button x:Name="DoneButton" Grid.Row="2" Classes="pill primary" Height="40" MinWidth="0" HorizontalAlignment="Stretch" Content="Done" IsDefault="True" Click="OnDoneClicked"/>
@@ -279,6 +283,39 @@
                             <TextBlock Text="Dark"/>
                         </RadioButton>
                     </UniformGrid>
+                </StackPanel>
+
+                <!-- Updates -->
+                <StackPanel Spacing="8" IsVisible="{Binding #UpdatesNav.IsChecked}">
+                    <TextBlock Classes="pageTitle" Text="Updates"/>
+                    <Border Classes="card">
+                        <Grid Classes="row" ColumnDefinitions="*,Auto,Auto">
+                            <StackPanel>
+                                <TextBlock Text="{Binding Updates.CurrentVersion}"/>
+                                <TextBlock Classes="hint" Text="{Binding Updates.Status}"/>
+                            </StackPanel>
+                            <Button Grid.Column="1" Classes="pill secondary compact" Margin="12,0,0,0" Content="Check now"
+                                    Command="{Binding Updates.CheckCommand}" IsVisible="{Binding Updates.CanCheck}"/>
+                            <Button Grid.Column="2" Classes="pill secondary compact" Margin="12,0,0,0" Content="Change"
+                                    Command="{Binding Updates.ReconsiderCommand}" IsVisible="{Binding Updates.UpdatesOnClose}"/>
+                        </Grid>
+                    </Border>
+                    <Border Classes="card" Padding="14,12,14,14" IsVisible="{Binding Updates.NeedsAttention}">
+                        <StackPanel Spacing="10">
+                            <v:UpdatePanel DataContext="{Binding Updates}"/>
+                            <TextBlock Classes="hint" IsVisible="{Binding IsTimerActive}"
+                                       Text="Updating now ends the session that's under way. Its time so far is kept."/>
+                        </StackPanel>
+                    </Border>
+                    <Border Classes="card" IsVisible="{Binding Updates.IsSupported}">
+                        <Grid Classes="row" ColumnDefinitions="*,Auto">
+                            <StackPanel>
+                                <TextBlock Text="Check for updates automatically"/>
+                                <TextBlock Classes="hint" Text="Once a day. Nothing is downloaded until you choose to update."/>
+                            </StackPanel>
+                            <ToggleSwitch Grid.Column="1" IsChecked="{Binding CheckForUpdates}"/>
+                        </Grid>
+                    </Border>
                 </StackPanel>
             </StackPanel>
         </ScrollViewer>

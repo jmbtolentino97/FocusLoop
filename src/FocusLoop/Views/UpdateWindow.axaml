@@ -1,0 +1,16 @@
+<!-- Asks what to do about an update. It doesn't block the main window or take focus from it: the timer comes first. -->
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="clr-namespace:FocusLoop.ViewModels"
+        xmlns:v="clr-namespace:FocusLoop.Views"
+        x:Class="FocusLoop.Views.UpdateWindow"
+        x:DataType="vm:UpdateViewModel"
+        Title="Update available"
+        Width="452"
+        SizeToContent="Height"
+        CanResize="False"
+        ShowInTaskbar="False"
+        ShowActivated="False"
+        WindowStartupLocation="Manual">
+    <v:UpdatePanel Margin="20,16,20,20"/>
+</Window>

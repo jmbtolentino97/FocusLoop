@@ -1,0 +1,40 @@
+# Publishes a new version when a tag such as v1.2.0 is pushed: tests the app, builds its installer and puts it on the
+# project's Releases page. That page is where installed copies look for updates, and the release notes are what they show.
+# See "Publishing a new version" in docs/GUIDE.md.
+name: Release
+
+on:
+  push:
+    tags: ['v*.*.*']
+
+permissions:
+  contents: write # To create the release.
+
+jobs:
+  release:
+    runs-on: windows-2025 # Has Inno Setup, which makes the installer.
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Check the version and find its release notes
+        run: ./installer/release-notes.ps1 -Tag $env:GITHUB_REF_NAME -OutFile notes.md
+
+      - name: Test
+        run: dotnet test
+
+      - name: Build the installer
+        run: ./installer/build.ps1
+
+      # The release only becomes visible once the installer is attached, so the app never finds one without the other.
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $version = $env:GITHUB_REF_NAME.TrimStart('v')
+          gh release create $env:GITHUB_REF_NAME "dist/FocusLoop-Setup-$version.exe" --verify-tag --title "Focus Loop $version" --notes-file notes.md
+          if ($LASTEXITCODE -ne 0) { throw 'Publishing the release failed.' }

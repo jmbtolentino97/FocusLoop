@@ -32,13 +32,15 @@ public sealed class MainViewModel : ObservableObject
     private readonly DispatcherTimer _reminderTicker;
     private AppSettings _settings;
 
-    public MainViewModel(SettingsStore store, ActivityLog log, INotifier notifier, TimeProvider time)
+    public MainViewModel(SettingsStore store, ActivityLog log, INotifier notifier, AppUpdater updater, TimeProvider time)
     {
         _store = store;
         _log = log;
         _time = time;
         _notifier = notifier;
         _settings = store.Load();
+
+        Updates = new UpdateViewModel(updater) { ChecksAutomatically = _settings.CheckForUpdates };
 
         _timer = new PomodoroTimer(_settings.Timer, time);
         _timer.PhaseCompleted += OnPhaseCompleted;
@@ -61,6 +63,11 @@ public sealed class MainViewModel : ObservableObject
 
         Refresh();
     }
+
+    public UpdateViewModel Updates { get; }
+
+    /// <summary>No phase is running or paused, so there is no session to disturb.</summary>
+    public bool IsIdle { get; private set => SetProperty(ref field, value); }
 
     /// <summary>
     /// True while a break is running, when the user opted in to full-screen breaks. A break that is paused or not
@@ -130,7 +137,7 @@ public sealed class MainViewModel : ObservableObject
     /// <summary>Records the phase in progress, so that time spent isn't lost when the app closes.</summary>
     public void RecordActivityInProgress() => _timer.InterruptActivity();
 
-    public SettingsViewModel CreateSettingsViewModel() => new(_settings, _store, _timer.RunState != RunState.Idle);
+    public SettingsViewModel CreateSettingsViewModel() => new(_settings, _store, Updates, _timer.RunState != RunState.Idle);
 
     /// <summary>Reports whether the main window has the user's attention. If it does, there is nothing to remind them of.</summary>
     public void SetMainWindowFocused(bool isFocused) => Update(() => _reminder.SetUserIsLooking(isFocused));
@@ -142,6 +149,7 @@ public sealed class MainViewModel : ObservableObject
     public void ApplySettings(AppSettings settings)
     {
         _settings = settings;
+        Updates.ChecksAutomatically = settings.CheckForUpdates;
         if (settings.ReminderInterval != _reminder.Interval)
             _reminder.ChangeInterval(settings.ReminderInterval);
         Update(() => _timer.UpdateSettings(settings.Timer));
@@ -183,6 +191,7 @@ public sealed class MainViewModel : ObservableObject
         IsShortBreak = phase == Phase.ShortBreak;
         IsLongBreak = phase == Phase.LongBreak;
         IsPaused = runState == RunState.Paused;
+        IsIdle = runState == RunState.Idle;
         StatusText = runState switch
         {
             RunState.Paused => "Paused",

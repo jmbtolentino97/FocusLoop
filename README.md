@@ -78,7 +78,13 @@ Step with `−` and `+`, or just type `25`, `45 sec` or `1h 30m`. Changes apply 
   </tr>
 </table>
 
-## Run it
+## Get it
+
+On Windows 10 or 11, download `FocusLoop-Setup` from the [latest release](https://github.com/jmbtolentino97/FocusLoop/releases/latest) and run it. Windows may say it doesn't know the publisher, because the installer isn't signed: choose **More info**, then **Run anyway**.
+
+After that, Focus Loop tells you when there's a new version. You choose whether to update now, when you close it, or later.
+
+## Run it from source
 
 You'll need the [.NET 10 SDK](https://dotnet.microsoft.com/download). Focus Loop is built with [Avalonia](https://avaloniaui.net/) for Windows and Linux.
 

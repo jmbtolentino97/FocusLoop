@@ -1,0 +1,32 @@
+<!-- An available update and what to do about it. Used by the update window and by the Updates page in Settings. -->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:FocusLoop.ViewModels"
+             x:Class="FocusLoop.Views.UpdatePanel"
+             x:DataType="vm:UpdateViewModel">
+    <StackPanel Spacing="12">
+        <StackPanel Spacing="4">
+            <TextBlock Text="{Binding Title}" FontSize="18" FontWeight="SemiBold" TextWrapping="Wrap"/>
+            <TextBlock Classes="secondary" Text="{Binding Detail}" FontSize="13" TextWrapping="Wrap"/>
+        </StackPanel>
+
+        <Border Classes="card" IsVisible="{Binding Notes, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+            <ScrollViewer MaxHeight="120" HorizontalScrollBarVisibility="Disabled">
+                <TextBlock Text="{Binding Notes}" Margin="14,10" FontSize="13" LineHeight="20" TextWrapping="Wrap"/>
+            </ScrollViewer>
+        </Border>
+        <HyperlinkButton Content="See this version on GitHub" NavigateUri="{Binding Page}" Padding="0" FontSize="12"/>
+
+        <!-- The choices, and the progress that takes their place, are equally tall so that the window keeps its size. -->
+        <Grid ColumnDefinitions="*,Auto,Auto" IsVisible="{Binding IsDeciding}" IsEnabled="{Binding CanDecide}">
+            <Button Classes="pill secondary compact" HorizontalAlignment="Left" Content="Remind me later" Command="{Binding RemindLaterCommand}"/>
+            <Button Grid.Column="1" Classes="pill secondary compact" Content="Update on close" Command="{Binding UpdateOnCloseCommand}"/>
+            <Button Grid.Column="2" Classes="pill primary compact" Margin="8,0,0,0" Content="{Binding UpdateNowLabel}" Command="{Binding UpdateNowCommand}"/>
+        </Grid>
+        <Grid ColumnDefinitions="*,Auto" Height="36" IsVisible="{Binding !IsDeciding}">
+            <ProgressBar VerticalAlignment="Center" Maximum="1" Value="{Binding DownloadProgress}" IsIndeterminate="{Binding IsInstalling}"/>
+            <Button Grid.Column="1" Classes="pill secondary compact" Margin="14,0,0,0" Content="Cancel"
+                    Command="{Binding ReconsiderCommand}" IsVisible="{Binding IsDownloading}"/>
+        </Grid>
+    </StackPanel>
+</UserControl>
