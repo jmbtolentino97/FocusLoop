@@ -5,6 +5,7 @@ Exactly how everything behaves, and how the code is organised. For the overview,
 - [Behaviour](#behaviour)
 - [Build and project layout](#build-and-project-layout)
 - [Publishing a new version](#publishing-a-new-version)
+- [Microsoft Store package](#microsoft-store-package)
 - [Design notes](#design-notes)
 
 ## Behaviour
@@ -101,7 +102,9 @@ On Windows the app targets `net10.0-windows10.0.19041.0` to show toast notificat
 | `tests/FocusLoop.Core.Tests` | xUnit tests for the core, using a fake clock. |
 | `docs/screenshots` | The images in the README. |
 | `installer` | `FocusLoop.iss` describes the Windows installer, and `build.ps1` publishes the app and packs it. |
+| `packaging/store` | The Microsoft Store package: `AppxManifest.xml`, its icons, and `build-msix.ps1`, which publishes the app and packs it. |
 | `.github/workflows/release.yml` | Builds and publishes a release when a version tag is pushed. |
+| `.github/workflows/store-package.yml` | Builds the Store package for each version tag, or when run by hand, and keeps it as a download. |
 
 ## Publishing a new version
 
@@ -120,6 +123,42 @@ changelog don't match. Installed copies find the new version within a day.
 To try updating without publishing, build an older version with `-p:Version=1.0.0 -p:UpdateFeed=http://localhost:8080/latest`,
 install it, and serve an answer in the shape of
 [GitHub's](https://docs.github.com/en/rest/releases/releases#get-the-latest-release) at that address.
+
+## Microsoft Store package
+
+The Store copy is the same app in an MSIX package, listed as "Focus Loop: Pomodoro Timer". The Store signs and updates it, so
+the built-in updater stays off there and Settings → Updates says so.
+
+1. Get the package: pushing a version tag runs the **Store package** workflow, or start it from the Actions tab with
+   **Run workflow**. Download `store-package` from the run's Artifacts. On Windows you can also run
+   `packaging/store/build-msix.ps1`, which needs the Windows SDK.
+2. Upload `FocusLoop-Store-<version>.msix` in Partner Center as a new submission. Its version is `<Version>` with `.0` added.
+
+The identity in `packaging/store/AppxManifest.xml` comes from Partner Center (Product management → Product identity) and must
+match it exactly.
+
+To try the package on your own PC before uploading it, sign it with a test certificate whose subject is the manifest's
+`Publisher`. Once, in PowerShell as administrator:
+
+```powershell
+$cert = New-SelfSignedCertificate -Type Custom -KeyUsage DigitalSignature -CertStoreLocation "Cert:\CurrentUser\My" `
+    -TextExtension @("2.5.29.37={text}1.3.6.1.5.5.7.3.3", "2.5.29.19={text}") `
+    -Subject "CN=5599DD7C-F6B8-4275-A8C6-8061911514DE" -FriendlyName "Focus Loop test signing"
+Export-Certificate -Cert $cert -FilePath focusloop-test.cer
+Import-Certificate -FilePath focusloop-test.cer -CertStoreLocation "Cert:\LocalMachine\TrustedPeople"
+```
+
+Then sign a copy of the package and install it (`signtool` comes with the Windows SDK):
+
+```powershell
+$cert = Get-ChildItem Cert:\CurrentUser\My | Where-Object Subject -eq "CN=5599DD7C-F6B8-4275-A8C6-8061911514DE"
+Copy-Item FocusLoop-Store-1.2.1.msix FocusLoop-Store-test.msix
+signtool sign /fd SHA256 /sha1 $cert.Thumbprint FocusLoop-Store-test.msix
+Add-AppxPackage .\FocusLoop-Store-test.msix
+```
+
+Upload the unsigned package, not the test-signed one. Remove the test copy with
+`Get-AppxPackage *FocusLoopPomodoroTimer* | Remove-AppxPackage`.
 
 ## Design notes
 
