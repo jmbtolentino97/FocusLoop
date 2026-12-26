@@ -13,14 +13,15 @@ Exactly how everything behaves, and how the code is organised. For the overview,
 - A phase that ends on its own auto-starts the next one only if the matching auto-start setting is on. Skipping a phase
   follows the same setting for the phase after it.
 - Any running phase can be paused. Breaks can be skipped at any time. A paused focus session can be reset, or skipped: that
-  moves on to the next break and counts as a completed session.
+  moves on to the next break and counts as a completed session. The mini timer's menu can also skip one that's still
+  running, since it takes two deliberate clicks.
 - The mini timer (button next to Settings) is a tiny always-on-top pill showing just the progress and the time. Its
   background is see-through, so what's behind it stays readable, and turns solid while hovered.
   While the timer runs it shows time without ticking seconds (`25m`, `1h 30m`) until the last minute, which counts down in
   full (`00:59`); hover for the exact time at any point.
-  Hover to reveal play/pause inside the ring; drag to move (it reopens where you left it); double-click or right-click to
-  return to the full window.
-  While it is open, the full window is hidden (not in the taskbar or Alt+Tab). Quit from its right-click menu.
+  Hover to reveal play/pause inside the ring; drag to move (it reopens where you left it); double-click to return to the
+  full window. Right-click for a menu that does the same, skips the focus session or break, or quits.
+  While it is open, the full window is hidden (not in the taskbar or Alt+Tab).
 - **Full-screen breaks** (Settings): while a break is running, a window covers the screen and stays on top, even if the
   mini timer was showing. Pausing the break, or a break that hasn't been started yet, leaves the computer usable; whatever
   was showing before comes back, and resuming covers the screen again. A break waiting to be started (**Auto-start breaks**

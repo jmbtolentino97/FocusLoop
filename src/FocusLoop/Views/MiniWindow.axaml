@@ -1,5 +1,5 @@
 <!-- Minimal always-on-top timer: a progress ring and the time, without ticking seconds unless hovered. Shares MainViewModel with the main window.
-     Hover to reveal play/pause inside the ring; double-click (or right-click) to open the full window. -->
+     Hover to reveal play/pause inside the ring; double-click to open the full window; right-click for a menu. -->
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
@@ -123,10 +123,16 @@
             ToolTip.Tip="Double-click to open Focus Loop"
             ToolTip.ShowDelay="1500">
         <Border.ContextMenu>
-            <ContextMenu>
+            <ContextMenu Opening="OnMenuOpening">
                 <MenuItem Header="Open full window" Click="OnExpandClicked">
                     <MenuItem.Icon>
                         <PathIcon Data="{StaticResource IconExpand}"/>
+                    </MenuItem.Icon>
+                </MenuItem>
+                <!-- What it says and does is decided when the menu opens (see code-behind). -->
+                <MenuItem x:Name="SkipItem">
+                    <MenuItem.Icon>
+                        <PathIcon Data="{StaticResource IconSkip}"/>
                     </MenuItem.Icon>
                 </MenuItem>
                 <Separator/>

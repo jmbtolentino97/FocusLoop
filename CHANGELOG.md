@@ -3,6 +3,10 @@
 The section for a version becomes its release notes, which the app shows before updating. Keep it short and about what
 people will notice.
 
+## 1.2.0
+
+- New: skip a focus session or a break right from the mini timer. Right-click it and choose Skip, even while the timer is running.
+
 ## 1.1.1
 
 - Fixed: reminders no longer appear while your screen is locked. After you unlock, you get a full reminder interval before the next one.

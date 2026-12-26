@@ -557,16 +557,46 @@ public class PomodoroTimerTests
     }
 
     [Fact]
-    public void Cannot_skip_a_running_focus_session()
+    public void Skipping_a_running_focus_session_moves_to_an_idle_break_and_counts_it()
     {
         var timer = Create();
         timer.Start();
+        Run(timer, TimeSpan.FromMinutes(1));
 
         timer.SkipFocus();
 
-        Assert.Equal(Phase.Work, timer.Phase);
+        Assert.Equal(Phase.ShortBreak, timer.Phase);
+        Assert.Equal(RunState.Idle, timer.RunState);
+        Assert.Equal(Short.ShortBreakDuration, timer.Remaining);
+        Assert.Equal(1, timer.CompletedWorkSessions);
+        Assert.Empty(_completions);
+    }
+
+    [Fact]
+    public void Break_started_by_skipping_a_running_focus_session_gets_its_full_length()
+    {
+        var timer = Create(Short with { AutoStartBreak = true });
+        timer.Start();
+        _clock.Advance(TimeSpan.FromMinutes(1)); // Not ticked: this minute mustn't be taken off the break instead.
+
+        timer.SkipFocus();
+
         Assert.Equal(RunState.Running, timer.RunState);
-        Assert.Equal(0, timer.CompletedWorkSessions);
+        Assert.Equal(Short.ShortBreakDuration, timer.Remaining);
+    }
+
+    [Fact]
+    public void Skip_focus_does_nothing_during_a_running_break()
+    {
+        var timer = Create(Short with { AutoStartBreak = true });
+        timer.Start();
+        Run(timer, Short.WorkDuration);
+
+        timer.SkipFocus();
+
+        Assert.Equal(Phase.ShortBreak, timer.Phase);
+        Assert.Equal(RunState.Running, timer.RunState);
+        Assert.Equal(1, timer.CompletedWorkSessions);
     }
 
     [Fact]

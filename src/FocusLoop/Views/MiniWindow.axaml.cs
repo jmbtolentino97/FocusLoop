@@ -1,9 +1,11 @@
+using System.ComponentModel;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Platform;
 using FocusLoop.Services;
+using FocusLoop.ViewModels;
 
 namespace FocusLoop.Views;
 
@@ -101,6 +103,19 @@ public sealed partial class MiniWindow : Window
             _expandOnRelease = false;
             ExpandRequested?.Invoke(this, EventArgs.Empty);
         }
+    }
+
+    /// <summary>
+    /// Offers to skip the current phase. That stays the same for as long as the menu is open, even if the phase ends by
+    /// itself meanwhile: a click meant for a session that just ended mustn't skip the break after it.
+    /// </summary>
+    private void OnMenuOpening(object? sender, CancelEventArgs e)
+    {
+        if (DataContext is not MainViewModel viewModel)
+            return;
+        SkipItem.Header = viewModel.SkipTip;
+        SkipItem.Command = viewModel.IsFocusPhase ? viewModel.SkipFocusCommand : viewModel.SkipBreakCommand;
+        SkipItem.IsEnabled = viewModel.CanSkipFromMenu;
     }
 
     private void OnExpandClicked(object? sender, RoutedEventArgs e) => ExpandRequested?.Invoke(this, EventArgs.Empty);

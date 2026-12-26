@@ -107,12 +107,13 @@ public sealed class PomodoroTimer
     }
 
     /// <summary>
-    /// Ends a paused focus session early and moves to the next break, which starts by itself if the settings say breaks
-    /// auto-start. The session counts as completed, so the cycle carries on as usual. No-op unless a focus session is paused.
+    /// Ends a running or paused focus session early and moves to the next break, which starts by itself if the settings
+    /// say breaks auto-start. The session counts as completed, so the cycle carries on as usual. No-op during a break, or if
+    /// the focus session hasn't started.
     /// </summary>
     public void SkipFocus()
     {
-        if (Phase != Phase.Work || RunState != RunState.Paused)
+        if (Phase != Phase.Work || RunState == RunState.Idle)
             return;
         EndActivity(ActivityOutcome.Skipped);
         CompletedWorkSessions++;

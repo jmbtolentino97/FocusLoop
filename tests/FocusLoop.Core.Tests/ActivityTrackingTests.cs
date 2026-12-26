@@ -62,6 +62,21 @@ public class ActivityTrackingTests
     }
 
     [Fact]
+    public void Skipping_a_running_focus_session_records_the_time_up_to_now()
+    {
+        var timer = Create();
+        timer.Start();
+        _clock.Advance(TimeSpan.FromMinutes(3));
+
+        timer.SkipFocus();
+
+        var entry = Assert.Single(_entries);
+        Assert.Equal(Phase.Work, entry.Phase);
+        Assert.Equal(TimeSpan.FromMinutes(3), entry.Active);
+        Assert.Equal(ActivityOutcome.Skipped, entry.Outcome);
+    }
+
+    [Fact]
     public void Extended_session_is_recorded_at_its_extended_length()
     {
         var timer = Create();

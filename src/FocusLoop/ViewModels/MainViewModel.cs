@@ -62,6 +62,8 @@ public sealed class MainViewModel : ObservableObject
         PlayPauseCommand = new RelayCommand(() => Update(_timer.RunState == RunState.Running ? _timer.Pause : _timer.Start));
         ResetCommand = new RelayCommand(() => Update(_timer.Reset));
         SkipCommand = new RelayCommand(() => Update(_timer.Phase.IsBreak() ? _timer.SkipBreak : _timer.SkipFocus));
+        SkipFocusCommand = new RelayCommand(() => Update(_timer.SkipFocus));
+        SkipBreakCommand = new RelayCommand(() => Update(_timer.SkipBreak));
         ExtendFocusCommand = new RelayCommand(() => Update(() => _timer.ExtendFocus(_settings.FocusExtension)));
 
         Refresh();
@@ -105,7 +107,16 @@ public sealed class MainViewModel : ObservableObject
     /// <summary>Pauses when running, otherwise starts or resumes (single-button controls).</summary>
     public RelayCommand PlayPauseCommand { get; }
     public RelayCommand ResetCommand { get; }
+
+    /// <summary>Skips the current phase, whichever it is. Offer it only when <see cref="CanSkip"/>.</summary>
     public RelayCommand SkipCommand { get; }
+
+    /// <summary>Skips the current phase if it's a focus session, and otherwise does nothing.</summary>
+    public RelayCommand SkipFocusCommand { get; }
+
+    /// <summary>Skips the current phase if it's a break, and otherwise does nothing.</summary>
+    public RelayCommand SkipBreakCommand { get; }
+
     public RelayCommand ExtendFocusCommand { get; }
 
     public string RemainingText { get; private set => SetProperty(ref field, value); } = "";
@@ -130,6 +141,12 @@ public sealed class MainViewModel : ObservableObject
     public bool CanPause { get; private set => SetProperty(ref field, value); }
     public bool CanReset { get; private set => SetProperty(ref field, value); }
     public bool CanSkip { get; private set => SetProperty(ref field, value); }
+
+    /// <summary>
+    /// Like <see cref="CanSkip"/>, but also true while a focus session is running. A button sits right by Pause, where
+    /// one stray click would end the session; opening a menu and choosing from it is deliberate enough.
+    /// </summary>
+    public bool CanSkipFromMenu { get; private set => SetProperty(ref field, value); }
     public string SkipTip { get; private set => SetProperty(ref field, value); } = "";
 
     /// <summary>The settings currently in effect.</summary>
@@ -208,6 +225,7 @@ public sealed class MainViewModel : ObservableObject
         CanPause = runState == RunState.Running;
         CanReset = !isBreak && runState == RunState.Paused;
         CanSkip = isBreak || runState == RunState.Paused;
+        CanSkipFromMenu = isBreak || runState != RunState.Idle;
         SkipTip = isBreak ? "Skip break" : "Skip focus session";
 
         // Before the takeover ends, so that a focus session auto-starting straight after a full-screen break goes directly
