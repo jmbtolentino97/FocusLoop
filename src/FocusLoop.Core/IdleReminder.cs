@@ -4,7 +4,8 @@ namespace FocusLoop.Core;
 /// Decides when to remind the user that the timer isn't running. Every full interval spent not running raises
 /// <see cref="Due"/>. When that happens <see cref="IsActive"/> becomes true, and stays true until the timer runs again
 /// or the user dismisses the reminder, in which case the next one comes a full interval later. A user who is looking at
-/// the timer hasn't forgotten it, so nothing is due while they are (see <see cref="SetUserIsLooking"/>).
+/// the timer hasn't forgotten it, and neither has one who is away from the computer, so nothing is due during either (see
+/// <see cref="SetUserIsLooking"/> and <see cref="SetUserIsAway"/>).
 /// Like <see cref="PomodoroTimer"/> it owns no threads: the caller invokes <see cref="Tick"/>, and a clock set
 /// backwards is ignored.
 /// </summary>
@@ -15,6 +16,7 @@ public sealed class IdleReminder
     private TimeSpan _nextDueAt;
     private bool _isTimerRunning;
     private bool _isUserLooking;
+    private bool _isUserAway;
 
     /// <summary>Starts out counting, because a timer that has just been created isn't running.</summary>
     public IdleReminder(TimeSpan interval, TimeProvider? time = null)
@@ -66,6 +68,23 @@ public sealed class IdleReminder
             _nextDueAt = IdleTime + Interval;
     }
 
+    /// <summary>
+    /// Reports whether the user is away from the computer. While they are, no reminder is active or due. Once they are
+    /// back, the next one comes a full interval later, which gives them time to start the timer themselves.
+    /// </summary>
+    public void SetUserIsAway(bool isAway)
+    {
+        if (isAway == _isUserAway)
+            return;
+
+        Accumulate();
+        _isUserAway = isAway;
+        if (isAway)
+            IsActive = false;
+        else
+            _nextDueAt = IdleTime + Interval;
+    }
+
     /// <summary>The next reminder comes one new interval from now; one already showing stays.</summary>
     public void ChangeInterval(TimeSpan interval)
     {
@@ -88,7 +107,7 @@ public sealed class IdleReminder
     public void Tick()
     {
         Accumulate();
-        if (_isTimerRunning || _isUserLooking || IdleTime < _nextDueAt)
+        if (_isTimerRunning || _isUserLooking || _isUserAway || IdleTime < _nextDueAt)
             return;
 
         // After a long sleep, one reminder is enough: don't replay the ones that were missed.

@@ -248,6 +248,70 @@ public class IdleReminderTests
     }
 
     [Fact]
+    public void Never_due_while_the_user_is_away()
+    {
+        _reminder.SetUserIsAway(true);
+
+        Advance(Interval * 3);
+
+        Assert.Equal(0, _dueCount);
+        Assert.False(_reminder.IsActive);
+    }
+
+    [Fact]
+    public void Going_away_clears_an_active_reminder()
+    {
+        Advance(Interval);
+
+        _reminder.SetUserIsAway(true);
+
+        Assert.False(_reminder.IsActive);
+    }
+
+    [Fact]
+    public void Coming_back_counts_a_full_interval_from_that_moment()
+    {
+        _reminder.SetUserIsAway(true);
+        Advance(Interval * 3);
+
+        _reminder.SetUserIsAway(false);
+        Advance(Interval - TimeSpan.FromSeconds(1));
+        Assert.Equal(0, _dueCount);
+
+        Advance(TimeSpan.FromSeconds(1));
+        Assert.Equal(1, _dueCount);
+        Assert.True(_reminder.IsActive);
+    }
+
+    [Fact]
+    public void Timer_that_stops_while_the_user_is_away_stays_quiet_until_they_are_back()
+    {
+        _reminder.SetTimerRunning(true);
+        _reminder.SetUserIsAway(true);
+        Advance(Interval);
+        _reminder.SetTimerRunning(false);
+        Advance(Interval * 2);
+        Assert.Equal(0, _dueCount);
+
+        _reminder.SetUserIsAway(false);
+        Advance(Interval);
+
+        Assert.Equal(1, _dueCount);
+    }
+
+    [Fact]
+    public void Looking_away_while_the_user_is_away_does_not_bring_reminders_back()
+    {
+        _reminder.SetUserIsLooking(true);
+        _reminder.SetUserIsAway(true);
+        _reminder.SetUserIsLooking(false);
+
+        Advance(Interval * 2);
+
+        Assert.Equal(0, _dueCount);
+    }
+
+    [Fact]
     public void A_long_sleep_produces_one_reminder_not_a_burst()
     {
         Advance(Interval * 10);

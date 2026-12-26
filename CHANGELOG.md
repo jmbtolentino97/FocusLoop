@@ -3,6 +3,10 @@
 The section for a version becomes its release notes, which the app shows before updating. Keep it short and about what
 people will notice.
 
+## 1.1.1
+
+- Fixed: reminders no longer appear while your screen is locked. After you unlock, you get a full reminder interval before the next one.
+
 ## 1.1.0
 
 - Focus Loop now tells you when a new version is out. Update right away, when you close the app, or later. It never asks during a session or a break.

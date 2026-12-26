@@ -30,14 +30,17 @@ public sealed class MainViewModel : ObservableObject
     private readonly DispatcherTimer _ticker;
     private readonly IdleReminder _reminder;
     private readonly DispatcherTimer _reminderTicker;
+    private readonly Func<bool> _isScreenLocked;
     private AppSettings _settings;
 
-    public MainViewModel(SettingsStore store, ActivityLog log, INotifier notifier, AppUpdater updater, TimeProvider time)
+    public MainViewModel(SettingsStore store, ActivityLog log, INotifier notifier, AppUpdater updater, TimeProvider time,
+        Func<bool> isScreenLocked)
     {
         _store = store;
         _log = log;
         _time = time;
         _notifier = notifier;
+        _isScreenLocked = isScreenLocked;
         _settings = store.Load();
 
         Updates = new UpdateViewModel(updater) { ChecksAutomatically = _settings.CheckForUpdates };
@@ -52,7 +55,7 @@ public sealed class MainViewModel : ObservableObject
         _reminder = new IdleReminder(_settings.ReminderInterval, time);
         _reminder.Due += OnReminderDue;
         _reminderTicker = new DispatcherTimer { Interval = ReminderTickInterval };
-        _reminderTicker.Tick += (_, _) => Update(_reminder.Tick);
+        _reminderTicker.Tick += (_, _) => Update(TickReminder);
 
         PlayCommand = new RelayCommand(() => Update(_timer.Start));
         PauseCommand = new RelayCommand(() => Update(_timer.Pause));
@@ -85,7 +88,7 @@ public sealed class MainViewModel : ObservableObject
     public string BreakNoticeLabel { get; private set => SetProperty(ref field, value); } = "";
     public string ExtendFocusLabel { get; private set => SetProperty(ref field, value); } = "";
 
-    /// <summary>True from a reminder until the timer runs, the user closes it, or the main window gets focus.</summary>
+    /// <summary>True from a reminder until the timer runs, the user closes it, the main window gets focus, or the screen is locked.</summary>
     public bool IsReminderActive { get; private set => SetProperty(ref field, value); }
     public string ReminderTitle { get; private set => SetProperty(ref field, value); } = "";
     public string ReminderDetail { get; private set => SetProperty(ref field, value); } = "";
@@ -259,6 +262,13 @@ public sealed class MainViewModel : ObservableObject
             _ => $"The timer hasn't been running for {minutes} minutes.",
         };
         IsReminderActive = _reminder.IsActive;
+    }
+
+    private void TickReminder()
+    {
+        // Someone who locked the screen left on purpose, and couldn't start the timer from there anyway.
+        _reminder.SetUserIsAway(_isScreenLocked());
+        _reminder.Tick();
     }
 
     private void OnReminderDue(object? sender, EventArgs e)

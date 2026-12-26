@@ -20,7 +20,8 @@ public sealed partial class App : Application
         {
             var store = SettingsStore.CreateDefault();
             UpdateInstaller.RemoveDownloads();
-            var viewModel = new MainViewModel(store, store.CreateActivityLog(), Notifier.CreateDefault(), CreateUpdater(), TimeProvider.System);
+            var viewModel = new MainViewModel(store, store.CreateActivityLog(), Notifier.CreateDefault(), CreateUpdater(), TimeProvider.System,
+                ScreenLock.IsLocked);
             ThemeService.Apply(viewModel.Settings.Theme);
             ThemeService.Apply(viewModel.Settings.Design);
             desktop.MainWindow = new MainWindow { DataContext = viewModel };

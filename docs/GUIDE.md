@@ -38,8 +38,9 @@ Exactly how everything behaves, and how the code is organised. For the overview,
   started, in any phase, a banner at the top of the screen and a notification say so. The banner stays on top and never
   times out: running the timer, closing it or returning to the main window removes it. While it's up it flashes and
   re-notifies every interval. Double-clicking it opens the main window. Nothing appears while the main window has focus,
-  since the user is already looking at the timer. After looking away or closing the banner, if the timer still isn't running, the next one comes a full interval
-  later. The rest of the screen stays usable.
+  since the user is already looking at the timer, or while the screen is locked (Windows only), since they left on purpose;
+  locking also removes a banner that's up. After looking away, unlocking or closing the banner, if the timer still isn't
+  running, the next one comes a full interval later. The rest of the screen stays usable.
 - **Use mini timer during focus** (Settings, off by default): whenever a focus session starts or resumes, the main window is
   swapped for the mini timer. Double-clicking the mini timer brings the main window back as usual; leaving the main window
   while the session runs swaps it back again. Paused sessions and breaks don't trigger this.
