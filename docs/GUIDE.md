@@ -37,11 +37,14 @@ Exactly how everything behaves, and how the code is organised. For the overview,
   itself off rather than get in the way, and prints the reason to the terminal.
 - **Reminders** (Settings → Breaks & reminders, 5 minutes by default): after each interval the timer spends paused or not
   started, in any phase, a banner at the top of the screen and a notification say so. The banner stays on top and never
-  times out: running the timer, closing it or returning to the main window removes it. While it's up it flashes and
-  re-notifies every interval. Double-clicking it opens the main window. Nothing appears while the main window has focus,
-  since the user is already looking at the timer, or while the screen is locked (Windows only), since they left on purpose;
-  locking also removes a banner that's up. After looking away, unlocking or closing the banner, if the timer still isn't
-  running, the next one comes a full interval later. The rest of the screen stays usable.
+  times out: running the timer, closing it or returning to the app removes it. While it's up it flashes and re-notifies
+  every interval. Double-clicking it opens the main window. Nothing appears while the main window, Settings, Statistics or
+  the update window has focus, since the user is already looking at the app, or while the screen is locked (Windows only),
+  since they left on purpose; locking also removes a banner that's up. The mini timer doesn't count, because it keeps the
+  focus after being clicked. After looking away, unlocking or closing the banner, if the timer still isn't running, the
+  next one comes a full interval later. The rest of the screen stays usable.
+  If Settings or Statistics was left open in the background, double-clicking the banner closes it to get to the main
+  window. So does starting a focus session from the banner, if the mini timer takes over.
 - **Use mini timer during focus** (Settings, off by default): whenever a focus session starts or resumes, the main window is
   swapped for the mini timer. Double-clicking the mini timer brings the main window back as usual; leaving the main window
   while the session runs swaps it back again. Paused sessions and breaks don't trigger this.

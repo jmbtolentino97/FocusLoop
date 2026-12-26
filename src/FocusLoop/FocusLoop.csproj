@@ -2,7 +2,7 @@
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
     <!-- Raise this for every release. The installer takes its version from here, and the app compares it with the newest release. -->
-    <Version>1.2.0</Version>
+    <Version>1.2.1</Version>
     <!-- The name Windows shows, e.g. in Task Manager. -->
     <AssemblyTitle>Focus Loop</AssemblyTitle>
     <Product>Focus Loop</Product>

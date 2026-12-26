@@ -3,6 +3,11 @@
 The section for a version becomes its release notes, which the app shows before updating. Keep it short and about what
 people will notice.
 
+## 1.2.1
+
+- Fixed: reminders no longer appear while you're using Settings, Statistics or the update window.
+- Fixed: the reminder banner now also appears if you left Settings or Statistics open in the background. Before, only the notification did.
+
 ## 1.2.0
 
 - New: skip a focus session or a break right from the mini timer. Right-click it and choose Skip, even while the timer is running.

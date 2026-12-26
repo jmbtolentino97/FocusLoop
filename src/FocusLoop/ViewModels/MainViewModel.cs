@@ -90,7 +90,7 @@ public sealed class MainViewModel : ObservableObject
     public string BreakNoticeLabel { get; private set => SetProperty(ref field, value); } = "";
     public string ExtendFocusLabel { get; private set => SetProperty(ref field, value); } = "";
 
-    /// <summary>True from a reminder until the timer runs, the user closes it, the main window gets focus, or the screen is locked.</summary>
+    /// <summary>True from a reminder until the timer runs, the user closes it or returns to the app, or the screen is locked.</summary>
     public bool IsReminderActive { get; private set => SetProperty(ref field, value); }
     public string ReminderTitle { get; private set => SetProperty(ref field, value); } = "";
     public string ReminderDetail { get; private set => SetProperty(ref field, value); } = "";
@@ -159,8 +159,8 @@ public sealed class MainViewModel : ObservableObject
 
     public SettingsViewModel CreateSettingsViewModel() => new(_settings, _store, Updates, _timer.RunState != RunState.Idle);
 
-    /// <summary>Reports whether the main window has the user's attention. If it does, there is nothing to remind them of.</summary>
-    public void SetMainWindowFocused(bool isFocused) => Update(() => _reminder.SetUserIsLooking(isFocused));
+    /// <summary>Reports whether the app's own windows have the user's attention. If they do, there is nothing to remind them of.</summary>
+    public void SetUserIsLooking(bool isLooking) => Update(() => _reminder.SetUserIsLooking(isLooking));
 
     /// <summary>The user chose to close the reminder. If the timer still isn't running, another follows after a full interval.</summary>
     public void DismissReminder() => Update(_reminder.Dismiss);

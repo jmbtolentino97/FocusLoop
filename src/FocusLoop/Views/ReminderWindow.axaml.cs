@@ -56,7 +56,7 @@ public sealed partial class ReminderWindow : Window
         Flash();
     }
 
-    /// <summary>Removes the banner because it no longer applies, or has to wait. Doesn't count as the user closing it.</summary>
+    /// <summary>Removes the banner because it no longer applies. Doesn't count as the user closing it.</summary>
     public void Withdraw()
     {
         _isWithdrawn = true;

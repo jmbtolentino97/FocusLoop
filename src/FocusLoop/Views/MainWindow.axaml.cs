@@ -18,7 +18,7 @@ public sealed partial class MainWindow : Window
     private ReminderWindow? _reminderWindow;
     private UpdateWindow? _updateWindow;
     private bool _isClosedByUser;
-    private bool _isDialogOpen;
+    private Window? _dialog;
     private readonly List<BreakNoticeWindow> _noticeWindows = [];
     private bool _isNoticeUnavailable;
 
@@ -89,31 +89,36 @@ public sealed partial class MainWindow : Window
 
     private bool HasUserFocus => IsActive && IsVisible && WindowState != WindowState.Minimized;
 
-    /// <summary>A hidden or minimized window can still report being active, so those count as not being looked at.</summary>
+    /// <summary>
+    /// Being in a dialog or the update window counts as looking at the app too. A hidden or minimized window can still report
+    /// being active, so those count as not being looked at. A dialog is minimized along with this window.
+    /// </summary>
     private void ReportFocus()
     {
-        _viewModel?.SetMainWindowFocused(HasUserFocus || _updateWindow is { IsActive: true });
+        var isInDialog = _dialog is { IsActive: true } && WindowState != WindowState.Minimized;
+        _viewModel?.SetUserIsLooking(HasUserFocus || isInDialog || _updateWindow is { IsActive: true });
         if (!HasUserFocus && IsVisible && _viewModel is { ShouldUseMiniTimer: true })
             SwitchToMiniTimerIfUserLeft();
     }
 
+    /// <summary>Not with the window's Activated event, which is raised just before it reports being active.</summary>
+    private void ReportFocusOf(Window window) => window.PropertyChanged += (_, e) =>
+    {
+        if (e.Property == IsActiveProperty)
+            ReportFocus();
+    };
+
     private async void SwitchToMiniTimerIfUserLeft()
     {
         await Task.Delay(LeaveConfirmDelay);
-        if (!_isClosed && !_isDialogOpen && !HasUserFocus && IsVisible && _viewModel is { ShouldUseMiniTimer: true })
+        if (!_isClosed && _dialog is null && !HasUserFocus && IsVisible && _viewModel is { ShouldUseMiniTimer: true })
             OpenMiniTimer();
     }
 
     public async void OpenStatistics()
     {
-        if (_viewModel is null)
-            return;
-
-        SetDialogOpen(true);
-        await new StatisticsWindow { DataContext = _viewModel.CreateStatisticsViewModel() }.ShowDialog(this);
-        SetDialogOpen(false);
-        if (_viewModel is { ShouldUseMiniTimer: true })
-            OpenMiniTimer();
+        if (_viewModel is not null)
+            await OpenDialog(new StatisticsWindow { DataContext = _viewModel.CreateStatisticsViewModel() });
     }
 
     public async void OpenSettings()
@@ -121,24 +126,26 @@ public sealed partial class MainWindow : Window
         if (_viewModel is null)
             return;
 
-        SetDialogOpen(true);
         var form = _viewModel.CreateSettingsViewModel();
         form.Applied += ApplySettings;
-        await new SettingsWindow { DataContext = form }.ShowDialog(this);
+        await OpenDialog(new SettingsWindow { DataContext = form });
         form.Applied -= ApplySettings;
-        SetDialogOpen(false);
+    }
+
+    /// <summary>Shows a dialog and waits until it's closed. The update window waits too, as the dialog has the user's attention.</summary>
+    private async Task OpenDialog(Window dialog)
+    {
+        _dialog = dialog;
+        ReportFocusOf(dialog);
+        RefreshUpdateWindow();
+        await dialog.ShowDialog(this);
+        _dialog = null;
+        ReportFocus();
+        RefreshUpdateWindow();
 
         // A focus session may have started while the dialog was open, and the dialog's owner couldn't be hidden then.
         if (_viewModel is { ShouldUseMiniTimer: true })
             OpenMiniTimer();
-    }
-
-    /// <summary>The reminder and the update window wait while a dialog has the user's attention.</summary>
-    private void SetDialogOpen(bool isOpen)
-    {
-        _isDialogOpen = isOpen;
-        UpdateReminderWindow();
-        RefreshUpdateWindow();
     }
 
     private void ApplySettings(AppSettings settings)
@@ -208,8 +215,9 @@ public sealed partial class MainWindow : Window
 
     private void OnBreakWaiting(object? sender, EventArgs e)
     {
-        // The mini timer is already on top, showing the break, and can start it. An open dialog already has the user's attention.
-        if (_miniWindow is null && !_isDialogOpen)
+        // The mini timer is already on top, showing the break, and can start it. With a dialog open, this window couldn't do
+        // that, but the reminder can.
+        if (_miniWindow is null && _dialog is null)
             BringToFront();
     }
 
@@ -275,11 +283,12 @@ public sealed partial class MainWindow : Window
     private void OnReminderDue(object? sender, EventArgs e) => _reminderWindow?.DrawAttention();
 
     /// <summary>
-    /// Shows the reminder while it's active. It waits while a dialog is open, since the user is already in the app.
+    /// Shows the reminder while it's active. A dialog that's open doesn't hold it back: the reminder is only active while the
+    /// user isn't in there (see <see cref="ReportFocus"/>), so the dialog has been left behind just like the timer.
     /// </summary>
     private void UpdateReminderWindow()
     {
-        var shouldShow = _viewModel is { IsReminderActive: true } && !_isDialogOpen;
+        var shouldShow = _viewModel is { IsReminderActive: true };
         if (shouldShow && _reminderWindow is null)
         {
             _reminderWindow = new ReminderWindow { DataContext = _viewModel };
@@ -304,14 +313,13 @@ public sealed partial class MainWindow : Window
     private void RefreshUpdateWindow()
     {
         var shouldShow = _viewModel is { IsIdle: true, Updates.NeedsAttention: true }
-                         && !_isClosed && !_isDialogOpen && IsVisible && WindowState != WindowState.Minimized;
+                         && !_isClosed && _dialog is null && IsVisible && WindowState != WindowState.Minimized;
         if (shouldShow && _updateWindow is null)
         {
             _updateWindow = new UpdateWindow { DataContext = _viewModel!.Updates };
             _updateWindow.ClosedByUser += OnUpdateWindowClosedByUser;
             // Reading about the update counts as looking at the app, so no reminder appears over it.
-            _updateWindow.Activated += (_, _) => ReportFocus();
-            _updateWindow.Deactivated += (_, _) => ReportFocus();
+            ReportFocusOf(_updateWindow);
             _updateWindow.PlaceOver(this);
             _updateWindow.Show(this);
         }
@@ -333,6 +341,8 @@ public sealed partial class MainWindow : Window
     /// <summary>Once this window has focus, the reminder removes itself: the user is now looking at the timer.</summary>
     private void OnReminderOpenRequested(object? sender, EventArgs e)
     {
+        // A dialog left open blocks this window. Nothing is lost by closing it: what's changed in one applies right away.
+        _dialog?.Close();
         if (_miniWindow is not null)
             _miniWindow.Close(); // Brings this window back (see OnMiniWindowClosed).
         else
@@ -353,14 +363,27 @@ public sealed partial class MainWindow : Window
             RefreshUpdateWindow();
         if (e.PropertyName == nameof(MainViewModel.IsBreakNear))
             UpdateBreakNotice();
-        if (e.PropertyName == nameof(MainViewModel.ShouldUseMiniTimer) && !_isDialogOpen && _viewModel is { ShouldUseMiniTimer: true })
-            OpenMiniTimer();
+        if (e.PropertyName == nameof(MainViewModel.ShouldUseMiniTimer) && _viewModel is { ShouldUseMiniTimer: true })
+            OnMiniTimerWanted();
         if (e.PropertyName != nameof(MainViewModel.IsBreakTakeover) || _viewModel is null)
             return;
         if (_viewModel.IsBreakTakeover)
             BeginBreakTakeover();
         else
             EndBreakTakeover();
+    }
+
+    /// <summary>
+    /// Opens the mini timer, or leaves that to <see cref="OpenDialog"/> if a dialog is open. The dialog stays open if the
+    /// session started by itself. But if the reminder is still up at this point, the session was started from there: the
+    /// user has moved on, so the dialog is closed for them.
+    /// </summary>
+    private void OnMiniTimerWanted()
+    {
+        if (_dialog is null)
+            OpenMiniTimer();
+        else if (_reminderWindow is not null)
+            Dispatcher.UIThread.Post(() => _dialog?.Close()); // Once the reminder has finished handling the click.
     }
 
     /// <summary>Covers the screen for the break, hiding the mini timer if that's what was showing.</summary>
@@ -422,6 +445,6 @@ public sealed partial class MainWindow : Window
         // Toggling Topmost reliably raises the window even when the OS restricts focus stealing.
         Topmost = true;
         Topmost = false;
-        Activate();
+        (_dialog ?? this).Activate(); // An open dialog blocks this window, so this one couldn't do anything with the focus.
     }
 }

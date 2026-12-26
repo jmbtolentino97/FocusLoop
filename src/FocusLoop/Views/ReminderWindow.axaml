@@ -1,5 +1,5 @@
 <!-- The "you forgot the timer" banner. Deliberately loud, and it never times out: only running the timer, the user
-     closing it or the user returning to the main window removes it. Shares MainViewModel with the main window. Takes its fonts and colours from the
+     closing it or the user returning to the app removes it. Shares MainViewModel with the main window. Takes its fonts and colours from the
      current design. -->
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
