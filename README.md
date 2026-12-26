@@ -84,6 +84,8 @@ On Windows 10 or 11, download `FocusLoop-Setup` from the [latest release](https:
 
 After that, Focus Loop tells you when there's a new version. You choose whether to update now, when you close it, or later.
 
+Focus Loop keeps everything on your computer. See [Privacy](PRIVACY.md).
+
 ## Run it from source
 
 You'll need the [.NET 10 SDK](https://dotnet.microsoft.com/download). Focus Loop is built with [Avalonia](https://avaloniaui.net/) for Windows and Linux.

@@ -9,9 +9,12 @@ public sealed class UpdateInstaller : IUpdateInstaller
 {
     private static readonly string DownloadFolder = Path.Combine(Path.GetTempPath(), "FocusLoop-Update");
 
-    /// <summary>The installer leaves its uninstaller next to the app. A copy that was built or unpacked by hand doesn't have one.</summary>
+    /// <summary>
+    /// The installer leaves its uninstaller next to the app. A copy that was built or unpacked by hand doesn't have one. A copy
+    /// from the Microsoft Store is updated by the Store instead.
+    /// </summary>
     public bool IsSupported { get; } =
-        OperatingSystem.IsWindows() && File.Exists(Path.Combine(AppContext.BaseDirectory, "unins000.exe"));
+        OperatingSystem.IsWindows() && !StorePackage.IsPackaged && File.Exists(Path.Combine(AppContext.BaseDirectory, "unins000.exe"));
 
     public string PathFor(AppRelease release) => Path.Combine(DownloadFolder, release.InstallerFileName);
 

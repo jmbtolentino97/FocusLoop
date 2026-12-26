@@ -70,7 +70,7 @@ Exactly how everything behaves, and how the code is organised. For the overview,
   The window only appears while no session or break is running or paused, next to the main window and without taking focus.
   Nothing is downloaded before a choice is made. A download only runs if its SHA-256 fingerprint is the one GitHub published.
   Apart from this check and the download, the app doesn't use the network. Copies that weren't installed, and Linux, don't
-  check.
+  check. Neither does a copy from the Microsoft Store (an MSIX package), since the Store updates it; Settings → Updates says so.
 - Settings can be changed at any time and apply as they're made. A session already under way keeps its length; new durations
   apply from the next one. Durations step with − and + (hold to repeat), or take typed forms like `25`, `45 sec` or `1h 30m`.
   They're stored in `%APPDATA%\FocusLoop\settings.json`

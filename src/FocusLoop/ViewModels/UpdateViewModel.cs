@@ -1,5 +1,6 @@
 using Avalonia.Threading;
 using FocusLoop.Core;
+using FocusLoop.Services;
 
 namespace FocusLoop.ViewModels;
 
@@ -50,7 +51,7 @@ public sealed class UpdateViewModel : ObservableObject
     public RelayCommand ReconsiderCommand { get; }
     public RelayCommand CheckCommand { get; }
 
-    /// <summary>False for a copy that wasn't installed, such as one run from its source code.</summary>
+    /// <summary>False for a copy that wasn't installed, such as one run from its source code, and for one from the Microsoft Store.</summary>
     public bool IsSupported => _updater.IsSupported;
 
     public string CurrentVersion => $"Focus Loop {_updater.CurrentVersion}";
@@ -120,7 +121,9 @@ public sealed class UpdateViewModel : ObservableObject
     private string DescribeStatus()
     {
         if (!IsSupported)
-            return "This copy can't update itself. Only one set up by the Windows installer can.";
+            return StorePackage.IsPackaged
+                ? "The Microsoft Store keeps this copy up to date."
+                : "This copy can't update itself. Only one set up by the Windows installer can.";
         if (_updater.Stage == UpdateStage.Checking)
             return "Checking…";
         if (_updater.UpdatesOnClose)
