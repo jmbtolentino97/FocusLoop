@@ -4,6 +4,7 @@ using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Platform;
 using Avalonia.Threading;
+using FocusLoop.Services;
 
 namespace FocusLoop.Views;
 
@@ -49,8 +50,7 @@ public sealed partial class ReminderWindow : Window
     /// <summary>Flashes the banner and puts it back on top, in case something else has covered it since.</summary>
     public void DrawAttention()
     {
-        Topmost = false;
-        Topmost = true;
+        AlwaysOnTop.Reassert(this);
         _flashesLeft = FlashCount;
         _flashTimer.Start();
         Flash();

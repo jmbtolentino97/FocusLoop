@@ -56,15 +56,14 @@ public sealed partial class MiniWindow : Window
 
     /// <summary>
     /// Shows the window again after it was hidden. Window managers can forget a hidden window's flags, so they are
-    /// re-asserted; each is toggled because setting a property to its current value would do nothing.
+    /// re-asserted. Setting a property to its current value would do nothing, so the taskbar one is toggled.
     /// </summary>
     public void Reappear()
     {
         var position = Position;
         Show();
         Position = position;
-        Topmost = false;
-        Topmost = true;
+        AlwaysOnTop.Reassert(this);
         ShowInTaskbar = true;
         ShowInTaskbar = false;
     }
